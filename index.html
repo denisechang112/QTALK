@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202162339";
+const QT_BUILD="20261202163029";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1156,6 +1156,10 @@ html.mapopen .outer,html.mapopen .phone{visibility:hidden}html.mapopen #modal,ht
 .tabbar button{color:#B9B8E0!important}
 .tabbar button[aria-current="page"],.tabbar button.on,.tabbar button[aria-selected="true"]{color:#F5A55A!important}
 .tabbar button *{color:inherit!important}.tabbar button svg{stroke:currentColor}
+
+/* 手機：讓頁面底色延伸到 Safari 下方工具列後面（之前頁面只到工具列上緣，下面露出 Safari 自己的白底） */
+html.is-phone,html.is-phone body{bottom:auto!important;height:100vh!important;height:100lvh!important;background:#2D2E67!important}
+html.is-phone .outer{height:100vh!important;height:100dvh!important}
 </style>
 
 <div class="outer">
@@ -1305,7 +1309,7 @@ function toast(kind,title,body,ms){
 }
 function setThemeColor(c,bg){let m=document.querySelector('meta[name="theme-color"]');
   // 地圖打開時，連手機最下方工具列後面的底色也一起換，看起來地圖是整片滿版（跟 LINE 一樣）
-  const B=bg||c||"";document.documentElement.style.background=B;document.body.style.background=B;document.documentElement.classList.toggle("mapopen",!!B);
+  const B=bg||c||"";[document.documentElement,document.body].forEach(e=>B?e.style.setProperty("background",B,"important"):e.style.removeProperty("background"));document.documentElement.classList.toggle("mapopen",!!B);
   if(!c){if(m)m.remove();return}if(!m){m=document.createElement("meta");m.name="theme-color";document.head.appendChild(m)}m.content=c}
 function closeModal(){$("#modal").innerHTML="";setThemeColor(null)}
 function modal(html,bind){$("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true">${html}</div>`;bind&&bind($("#modal"));const f=$("#modal").querySelector("input,button");f&&f.focus()}
