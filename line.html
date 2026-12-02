@@ -479,7 +479,7 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .mapfs.lt .m3load{color:#8A8AA8}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202141737";
+const QT_BUILD="20261202143213";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -786,7 +786,8 @@ function openLiff(){
 /* 門市地圖：在 LINE 裡直接看（像 LINE 的位置訊息），要導航時才交給 Google 地圖 App */
 function openMap(n){const L=$("#liff");L.hidden=false;
   const c0=GEO[n],near=c0?Object.keys(GEO).filter(k=>k!==n).sort((a,b)=>dd(GEO[a],c0)-dd(GEO[b],c0)).slice(0,8):[];
-  const deck=[n].concat(near.filter(k=>storeMins(k)<10).sort((a,b)=>storeMins(a)-storeMins(b)).slice(0,4));let cur=n,mode="3d";
+  // 跟 App 一樣：一打開就選好「最推薦」的人少門市並畫路線；你選的門市放最後、標「你在這」
+  const deck=near.filter(k=>storeMins(k)<10&&storeMins(k)<storeMins(n)).sort((a,b)=>storeMins(a)-storeMins(b)).slice(0,4).concat([n]);let cur=deck[0],mode="3d";
   const lowN=near.filter(k=>storeMins(k)<10).length;
   const th=mapTheme();setTC(th==="dark"?"#17181D":"#F4F3FA");
   L.innerHTML=`<div class="sheet mapfs${th==="light"?" lt":""}" role="dialog" aria-modal="true" aria-label="門市位置"><div class="mstage"><div class="mapbox" id="mapbox"></div>
@@ -794,7 +795,7 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       <div class="mglass mhud"><div class="mh1"><b id="mclock">TPE ${clk()}</b><i class="live"></i>即時</div><div class="mh2"><i class="lo"></i><em>${lowN} 家</em> 10 分內・附近 ${near.length} 家</div></div><span class="msp"></span></div>
     <div class="mtools"><button type="button" class="mglass mtool" id="mth" aria-label="${th==="dark"?"切換淺色地圖":"切換深色地圖"}">${THEME_ICON(th)}</button><button type="button" class="mglass mtool" id="mv">Google</button><button type="button" class="mglass mtool" id="mloc" aria-label="回到這家"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
     <div id="mpanel"></div></div></div>`;
-  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=mineS?["me","你選的門市"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
+  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=cur===n?["me","你在這"]:i===0?["low","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
     const grp=isLive(cur)?VL.waiting.length:Math.max(1,Math.round(w/4));
     $("#mpanel").innerHTML=`<div class="mpanel"><i class="mp-grab"></i>
       <div class="mp-top"><span class="mp-eye ${eye[0]}">${eye[1]}</span>${deck.length>1?`<span class="mp-pg"><button type="button" data-step="-1" aria-label="上一家">‹</button><span>${i<0?"–":i+1} / ${deck.length}</span><button type="button" data-step="1" aria-label="下一家">›</button></span>`:""}</div>
@@ -804,7 +805,7 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       <div class="mp-a"><button type="button" class="mp-go" id="mtake">在這間線上取號</button><a class="mp-nav" id="nav" href="${navUrl(cur)}" target="_blank" rel="noopener">帶我去 ↗</a></div></div>`;
     L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const k=deck.indexOf(cur);sel(deck[k<0?0:(k+ +b.dataset.step+deck.length)%deck.length])});
     $("#mtake").onclick=()=>{mapKill();closeLiff();if(state.store!==cur&&!active(mine())){state.store=cur;save()}menu("take")}};
-  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("sel",e.dataset.k===k));const c=GEO[k],o=GEO[n];fitPts(k===n?deck.slice(0,3):[n,k],1200);lineRoute(n,k)}};
+  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("sel",e.dataset.k===k&&k!==n));const c=GEO[k],o=GEO[n];fitPts(k===n?deck.slice(0,3):[n,k],1200);lineRoute(n,k)}};
   let rtok={dead:true};
   const lineRoute=(a,b)=>{if(!MAP)return;rtok.dead=true;const tok=rtok={dead:false},M=MAP,clear={type:"FeatureCollection",features:[]};M.__route=clear;const s0=M.getSource("route");if(s0)s0.setData(clear);
     if(a===b||!GEO[a]||!GEO[b])return;const A=GEO[a],B=GEO[b],km=Math.hypot(A[0]-B[0],(A[1]-B[1])*.9)*111,mode=km<=2.2?"foot":"car",straight=[[A[1],A[0]],[B[1],B[0]]];
@@ -821,7 +822,7 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       if(!ok)frame(900)})};
   const pad=()=>({top:100,bottom:(($("#mpanel .mpanel")||{}).offsetHeight||220)+20,left:30,right:76});
   const box=$("#mapbox"),g=()=>{mapKill();mode="g";box.innerHTML=`<iframe title="${esc(cur)} 地圖" src="${mapEmbed(cur)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;$("#mv").textContent="3D"};
-  const d3=()=>{mode="3d";$("#mv").textContent="Google";map3d(box,cur,sel,intro=>intro===true?fitPts(cur===n?deck.slice(0,3):[n,cur],2400):pad()).catch(g)};
+  const d3=()=>{mode="3d";$("#mv").textContent="Google";sel.first=cur;map3d(box,n,sel,intro=>intro===true?(fitPts(cur===n?deck.slice(0,3):[n,cur],2400),lineRoute(n,cur)):pad()).catch(g)};
   $("#lx").onclick=()=>{mapKill();closeLiff()};
   $("#mth").onclick=()=>{const t=mapTheme()==="dark"?"light":"dark";setMapTheme(t);L.querySelector(".mapfs").classList.toggle("lt",t==="light");setTC(t==="dark"?"#17181D":"#F4F3FA");$("#mth").innerHTML=THEME_ICON(t);$("#mth").setAttribute("aria-label",t==="dark"?"切換淺色地圖":"切換深色地圖");if(MAP){try{MAP.setStyle(mapStyle(t),{diff:false})}catch(e){}}};$("#mv").onclick=()=>mode==="g"?d3():g();$("#mloc").onclick=()=>sel(n);
   let sx=null;const mp=$("#mpanel");mp.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});mp.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50&&deck.length>1){const k=deck.indexOf(cur);sel(deck[k<0?0:(k+(dx<0?1:-1)+deck.length)%deck.length])}});
@@ -909,7 +910,7 @@ function map3d(box,n,onSel,pad){const c=GEO[n];if(!c)return Promise.reject(new E
     map.on("error",e=>{const st=e&&e.error&&e.error.status;if(!ok&&!e.sourceId&&!e.tile&&st!==404&&/style/i.test(String((e.error&&(e.error.message||e.error.url))||""))){clearTimeout(to);mapKill();rej(e)}});
     map.on("load",()=>{ok=true;clearTimeout(to);const ld=box.querySelector(".m3load");if(ld)ld.remove();holder.classList.add("on");
       Object.keys(GEO).forEach(k=>{const g=GEO[k];if(Math.abs(g[0]-c[0])>.04||Math.abs(g[1]-c[1])>.04)return;const el=document.createElement("div");const w=storeMins(k);el.dataset.k=k;
-        el.className="m3pin"+(k===n?" sel me":"")+(w<10?" low":"");el.innerHTML=`<i></i><span><u>${esc(k.replace(/^台北|門市$/g,""))}</u> 約 ${w} 分</span>`;
+        el.className="m3pin"+(k===n?" me":"")+(k===(onSel&&onSel.first)?" sel":"")+(w<10?" low":"");el.innerHTML=`<i></i><span><u>${k===n?"你在這・":""}${esc(k.replace(/^台北|門市$/g,""))}</u> 約 ${w} 分</span>`;
         el.onclick=()=>onSel?onSel(k):(mapKill(),openMap(k));new ml.Marker({element:el,anchor:"bottom"}).setLngLat([g[1],g[0]]).addTo(map)});
       const addR=()=>{if(map.getSource("route"))return;map.addSource("route",{type:"geojson",data:map.__route||{type:"FeatureCollection",features:[]}});
         map.addLayer({id:"route-glow",type:"line",source:"route",paint:{"line-color":"#E8893A","line-width":10,"line-opacity":.25,"line-blur":2},layout:{"line-cap":"round","line-join":"round"}});
