@@ -477,9 +477,13 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .mapfs.lt .m3pin.sel span{background:#2D2E67;color:#fff;box-shadow:0 4px 12px rgba(20,23,56,.25)}
 .mapfs.lt .m3pin.me:not(.sel) span{color:#2D2E67}
 .mapfs.lt .m3load{color:#8A8AA8}
+
+/* 「你在這」一律黃底，不被選取樣式蓋掉 */
+.mapfs .m3pin.me span,.mapfs.lt .m3pin.me span{display:inline!important;background:#F5C543!important;color:#2D2E67!important;text-shadow:none!important;border-radius:7px;padding:1px 6px;box-shadow:0 4px 12px rgba(176,122,0,.3)!important}
+.mapfs .m3pin.me u{display:inline!important}.mapfs .m3pin.me i{background:#F5C543!important;width:11px;height:11px;opacity:1}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202165248";
+const QT_BUILD="20261202165636";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -914,7 +918,7 @@ function map3d(box,n,onSel,pad){const c=GEO[n];if(!c)return Promise.reject(new E
     map.on("error",e=>{const st=e&&e.error&&e.error.status;if(!ok&&!e.sourceId&&!e.tile&&st!==404&&/style/i.test(String((e.error&&(e.error.message||e.error.url))||""))){clearTimeout(to);mapKill();rej(e)}});
     map.on("load",()=>{ok=true;clearTimeout(to);const ld=box.querySelector(".m3load");if(ld)ld.remove();holder.classList.add("on");
       Object.keys(GEO).forEach(k=>{const g=GEO[k];if(Math.abs(g[0]-c[0])>.04||Math.abs(g[1]-c[1])>.04)return;const el=document.createElement("div");const w=storeMins(k);el.dataset.k=k;
-        el.className="m3pin"+(k===n?" me":"")+(k===(onSel&&onSel.first)?" sel":"")+(w<10?" low":"");el.innerHTML=`<i></i><span><u>${k===n?"你在這・":""}${esc(k.replace(/^台北|門市$/g,""))}</u> 約 ${w} 分</span>`;
+        el.className="m3pin"+(k===n?" me":"")+(k!==n&&k===(onSel&&onSel.first)?" sel":"")+(w<10?" low":"");el.innerHTML=`<i></i><span><u>${k===n?"你在這・":""}${esc(k.replace(/^台北|門市$/g,""))}</u> 約 ${w} 分</span>`;
         el.onclick=()=>onSel?onSel(k):(mapKill(),openMap(k));new ml.Marker({element:el,anchor:"bottom"}).setLngLat([g[1],g[0]]).addTo(map)});
       const addR=()=>{if(map.getSource("route"))return;map.addSource("route",{type:"geojson",data:map.__route||{type:"FeatureCollection",features:[]}});
         map.addLayer({id:"route-glow",type:"line",source:"route",paint:{"line-color":"#E8893A","line-width":10,"line-opacity":.25,"line-blur":2},layout:{"line-cap":"round","line-join":"round"}});
