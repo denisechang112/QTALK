@@ -1738,10 +1738,11 @@ function realMap(box,city,sel,onSel){return loadML().then(ml=>new Promise((res,r
           if(!pts.every(inView))frame(900)})}},
       setTheme(t){try{map.setStyle(mapStyle(t),{diff:false})}catch(e){}}};
     let first=true;setTimeout(()=>api.select(sel),250);res(api)})}))}
-function bindStoreMap(m,city,onPick){const box=m.querySelector("#smap");if(!box)return;
+function bindStoreMap(m,city,onPick,focus){const box=m.querySelector("#smap");if(!box)return;
   const names=(ALL_STORES[city]||[]).filter(n=>GEO[n]);const cost=n=>{const t=tripOf(n);return storeWait(n)+(t?(t.walk<=30?t.walk:t.ride):0)};
   const deck=nearestTo(HOME,8).filter(n=>names.includes(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(GEO[HOME]&&names.includes(HOME))deck.push(HOME);
-  let sel=deck[0]||null,api=null,mode=U.map3d===false?"flat":"real";
+  if(focus&&GEO[focus]&&!deck.includes(focus))deck.splice(Math.max(0,deck.length-1),0,focus);
+  let sel=(focus&&GEO[focus])?focus:(deck[0]||null),api=null,mode=U.map3d===false?"flat":"real";
   const mc=m.querySelector("#mcard");
   const card=()=>{mc.innerHTML=mpanelHTML(sel,deck);
     mc.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>step(+b.dataset.step));
@@ -1783,8 +1784,10 @@ function openStorePick(asMap){
     <div class="acts"><button class="btn wide" type="button" id="spClose">取消</button></div>
     <p class="fine">門市名單整理自台灣大哥大官網等公開資訊，實際營業資訊以官網為準；等候時間為示意。</p></div>`,m=>{
     const goStore=n=>{closeModal();if(n!==HOME){setHome(n);toast("info",`已切換到${n}`,"",1800);fullRender()}};
-    const bind=()=>{m.querySelectorAll(".slist>[data-home]").forEach(b=>b.onclick=()=>goStore(b.dataset.home))};
-    const re=()=>{const mv=view==="map"&&!q;m.querySelector(".sheet").classList.toggle("mapmode",mv);m.querySelector(".modal").classList.toggle("mapfull",mv);m.querySelector(".modal").classList.toggle("lt",mapTheme()==="light");setThemeColor(mv&&mapTheme()==="dark"?"#17181D":null);$("#slist").innerHTML=mv?mapShellHTML(city):list();$("#slist").classList.toggle("asmap",mv);if(mv)bindStoreMap(m,city,goStore);m.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-selected",x.dataset.view===view));m.querySelectorAll("[data-city]").forEach(x=>x.setAttribute("aria-pressed",!q&&x.dataset.city===city));bind()};
+    let focus=null;
+    const bind=()=>{m.querySelectorAll(".slist>[data-home]").forEach(b=>b.onclick=()=>{const n=b.dataset.home;if(n===HOME||!GEO[n])return goStore(n);   // 點清單的店：先到 3D 地圖看路線和比較，再決定要不要換
+      focus=n;q="";$("#spq").value="";city=cityOf(n);view="map";re()})};
+    const re=()=>{const mv=view==="map"&&!q;m.querySelector(".sheet").classList.toggle("mapmode",mv);m.querySelector(".modal").classList.toggle("mapfull",mv);m.querySelector(".modal").classList.toggle("lt",mapTheme()==="light");setThemeColor(mv&&mapTheme()==="dark"?"#17181D":null);$("#slist").innerHTML=mv?mapShellHTML(city):list();$("#slist").classList.toggle("asmap",mv);if(mv){bindStoreMap(m,city,goStore,focus);focus=null}m.querySelectorAll("[data-view]").forEach(x=>x.setAttribute("aria-selected",x.dataset.view===view));m.querySelectorAll("[data-city]").forEach(x=>x.setAttribute("aria-pressed",!q&&x.dataset.city===city));bind()};
     m.querySelectorAll("[data-city]").forEach(b=>b.onclick=()=>{city=b.dataset.city;q="";$("#spq").value="";re()});
     $("#spq").oninput=e=>{q=e.target.value.trim();re()};
     m.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;re()});
