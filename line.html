@@ -797,7 +797,12 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       <div class="mp-a"><button type="button" class="mp-go" id="mtake">在這間線上取號</button><a class="mp-nav" id="nav" href="${navUrl(cur)}" target="_blank" rel="noopener">帶我去</a></div></div>`;
     L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const k=deck.indexOf(cur);sel(deck[k<0?0:(k+ +b.dataset.step+deck.length)%deck.length])});
     $("#mtake").onclick=()=>{mapKill();closeLiff();if(state.store!==cur&&!active(mine())){state.store=cur;save()}menu("take")}};
-  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("sel",e.dataset.k===k));const c=GEO[k],o=GEO[n];fitPts(k===n?deck.slice(0,3):[n,k],1200)}};
+  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("sel",e.dataset.k===k));const c=GEO[k],o=GEO[n];fitPts(k===n?deck.slice(0,3):[n,k],1200);lineRoute(n,k)}};
+  let rtok={dead:true};
+  const lineRoute=(a,b)=>{if(!MAP)return;rtok.dead=true;const tok=rtok={dead:false},M=MAP,clear={type:"FeatureCollection",features:[]};M.__route=clear;const s0=M.getSource("route");if(s0)s0.setData(clear);
+    if(a===b||!GEO[a]||!GEO[b])return;const A=GEO[a],B=GEO[b],km=Math.hypot(A[0]-B[0],(A[1]-B[1])*.9)*111,mode=km<=2.2?"foot":"car",straight=[[A[1],A[0]],[B[1],B[0]]];
+    const go=c=>{if(tok.dead||MAP!==M)return;M.__route={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:c}}]};drawRoute(M,"route",c,tok)};
+    roadRoute(A,B,mode).then(go).catch(()=>go(straight))};
   const fitPts=(ks,dur)=>{const P=ks.map(x=>GEO[x]).filter(Boolean),la=P.map(p=>p[0]),lo=P.map(p=>p[1]);
     const B=[[Math.min(...lo)-.002,Math.min(...la)-.002],[Math.max(...lo)+.002,Math.max(...la)+.002]],o={padding:pad(),pitch:55,bearing:-17,maxZoom:15};
     const brg=P.length===2?Math.atan2((P[1][1]-P[0][1])*Math.cos(P[0][0]*Math.PI/180),P[1][0]-P[0][0])*180/Math.PI:-17;
@@ -860,6 +865,28 @@ function loadML(){if(window.maplibregl)return Promise.resolve(window.maplibregl)
     const sc=document.createElement("script");sc.src="vendor/maplibre-gl.js";sc.onload=()=>window.maplibregl?res(window.maplibregl):rej();sc.onerror=rej;document.head.appendChild(sc)});
   ML.catch(()=>{ML=null});return ML}
 
+/* ===== 真實路線：沿著街道畫（OpenStreetMap 社群路線服務，免金鑰）=====
+   近的走路路線、遠的開車路線；查過的記在手機裡；查不到就退回直線，畫面不會壞 */
+const ROUTE_MEM={};
+function roadRoute(a,b,mode){ // a,b = [lat,lng]；回傳 [[lng,lat],...]
+  const key=`qtroute:${mode}:${a[0].toFixed(5)},${a[1].toFixed(5)};${b[0].toFixed(5)},${b[1].toFixed(5)}`;
+  if(ROUTE_MEM[key])return Promise.resolve(ROUTE_MEM[key]);
+  try{const v=localStorage.getItem(key);if(v){const c=JSON.parse(v);ROUTE_MEM[key]=c;return Promise.resolve(c)}}catch(e){}
+  const pts=`${a[1]},${a[0]};${b[1]},${b[0]}`,q="?overview=full&geometries=geojson",
+    urls=mode==="foot"?[`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pts}${q}`]
+                      :[`https://routing.openstreetmap.de/routed-car/route/v1/driving/${pts}${q}`,`https://router.project-osrm.org/route/v1/driving/${pts}${q}`];
+  const one=u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+    return fetch(u,{signal:ac.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{const c=j&&j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates;if(!c||c.length<2)throw new Error("no route");return c})};
+  const tryAll=i=>i>=urls.length?Promise.reject(new Error("route failed")):one(urls[i]).catch(()=>tryAll(i+1));
+  return tryAll(0).then(c=>{const s=c.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);ROUTE_MEM[key]=s;try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}return s})}
+/* 把路線從起點一路「畫」到終點（約 1 秒） */
+function drawRoute(map,srcId,coords,tok){const src=()=>map.getSource(srcId);if(!coords||coords.length<2){const s=src();if(s)s.setData({type:"FeatureCollection",features:[]});return}
+  const L=[0];for(let i=1;i<coords.length;i++)L.push(L[i-1]+Math.hypot(coords[i][0]-coords[i-1][0],coords[i][1]-coords[i-1][1]));const tot=L[L.length-1]||1,t0=performance.now(),D=1000;
+  const step=now=>{if(tok.dead)return;const f=Math.min(1,(now-t0)/D),e=1-Math.pow(1-f,3),d=tot*e;let k=1;while(k<coords.length&&L[k]<d)k++;
+    const part=coords.slice(0,k);if(k<coords.length){const r=(d-L[k-1])/((L[k]-L[k-1])||1);part.push([coords[k-1][0]+(coords[k][0]-coords[k-1][0])*r,coords[k-1][1]+(coords[k][1]-coords[k-1][1])*r])}
+    const s=src();if(s)s.setData({type:"FeatureCollection",features:part.length>1?[{type:"Feature",geometry:{type:"LineString",coordinates:part}}]:[]});if(f<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+
 /* 找出能讓所有點都落在可視區（扣掉面板和按鈕）的最大縮放；先偷偷試，再正式飛過去 */
 function fitCam(map,pts,pad,brg,minZ,maxZ,pitch){const mid=[(Math.min(...pts.map(p=>p[1]))+Math.max(...pts.map(p=>p[1])))/2,(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2];
   const c=map.getContainer(),W=c.clientWidth,H=c.clientHeight,save={center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing(),padding:map.getPadding()};let z=maxZ;
@@ -875,6 +902,10 @@ function map3d(box,n,onSel,pad){const c=GEO[n];if(!c)return Promise.reject(new E
       Object.keys(GEO).forEach(k=>{const g=GEO[k];if(Math.abs(g[0]-c[0])>.04||Math.abs(g[1]-c[1])>.04)return;const el=document.createElement("div");const w=storeMins(k);el.dataset.k=k;
         el.className="m3pin"+(k===n?" sel me":"")+(w<10?" low":"");el.innerHTML=`<i></i><span><u>${esc(k.replace(/^台北|門市$/g,""))}</u> 約 ${w} 分</span>`;
         el.onclick=()=>onSel?onSel(k):(mapKill(),openMap(k));new ml.Marker({element:el,anchor:"bottom"}).setLngLat([g[1],g[0]]).addTo(map)});
+      const addR=()=>{if(map.getSource("route"))return;map.addSource("route",{type:"geojson",data:map.__route||{type:"FeatureCollection",features:[]}});
+        map.addLayer({id:"route-glow",type:"line",source:"route",paint:{"line-color":"#E8893A","line-width":10,"line-opacity":.25,"line-blur":2},layout:{"line-cap":"round","line-join":"round"}});
+        map.addLayer({id:"route-core",type:"line",source:"route",paint:{"line-color":"#F0A14A","line-width":4},layout:{"line-cap":"round","line-join":"round"}})};
+      addR();map.on("style.load",addR);   // 切換深淺色後補回路線
       setTimeout(()=>{try{pad?pad(true):map.flyTo({center:[c[1],c[0]],zoom:14.3,pitch:55,bearing:-17,duration:2400})}catch(e){}},250);
       res(map)})}))}
 
