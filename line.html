@@ -429,7 +429,7 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .mapfs .mp-name{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
 .mapfs .mp-name b{font-size:23px;font-weight:900;letter-spacing:.02em;color:#2D2E67;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mapfs .mp-w{flex:none;font-size:13px;font-weight:700;color:#55558a;white-space:nowrap}.mapfs .mp-w em{font-style:normal;font-size:28px;font-weight:900;color:#2D2E67;margin:0 3px;font-variant-numeric:tabular-nums}.mapfs .mp-w.low em{color:#2E8B57}
-.mapfs .mp-meta{margin:0;font-size:13.5px;font-weight:700;color:#55558a}
+.mapfs .mp-meta{margin:0;font-size:13.5px;font-weight:700;color:#55558a}.mapfs .mp-meta b{white-space:nowrap}.mapfs .mp-meta b.ok{color:#6EE0A4}.mapfs .mp-meta b.no{color:#F0A14A}.mapfs.lt .mp-meta b.ok{color:#7FE3B0}
 .mapfs .mp-addr{margin:0;font-size:12px;color:#9A9AB5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mapfs .mp-a{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:6px}
 .mapfs .mp-a>*{height:48px;display:flex;align-items:center;justify-content:center;border-radius:14px;font:inherit;font-weight:900;font-size:15.5px;text-decoration:none}
@@ -479,7 +479,7 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .mapfs.lt .m3load{color:#8A8AA8}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202143213";
+const QT_BUILD="20261202162339";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -787,7 +787,10 @@ function openLiff(){
 function openMap(n){const L=$("#liff");L.hidden=false;
   const c0=GEO[n],near=c0?Object.keys(GEO).filter(k=>k!==n).sort((a,b)=>dd(GEO[a],c0)-dd(GEO[b],c0)).slice(0,8):[];
   // 跟 App 一樣：一打開就選好「最推薦」的人少門市並畫路線；你選的門市放最後、標「你在這」
-  const deck=near.filter(k=>storeMins(k)<10&&storeMins(k)<storeMins(n)).sort((a,b)=>storeMins(a)-storeMins(b)).slice(0,4).concat([n]);let cur=deck[0],mode="3d";
+  // 跟 App 同一套算法：等候＋路程越短越推薦（走路 30 分內算走路，否則算搭車）
+  const trip=k=>{if(k===n||!c0||!GEO[k])return null;const R=6371,r=x=>x*Math.PI/180,A=c0,B=GEO[k],h=Math.sin(r(B[0]-A[0])/2)**2+Math.cos(r(A[0]))*Math.cos(r(B[0]))*Math.sin(r(B[1]-A[1])/2)**2,km=2*R*Math.asin(Math.sqrt(h))*1.3,walk=Math.round(km*1000/80),ride=Math.max(5,Math.round(km*2.5+6));return{walk,ride,go:walk<=30?walk:ride}};
+  const cost=k=>storeMins(k)+(trip(k)?trip(k).go:0);
+  const deck=near.filter(k=>storeMins(k)<storeMins(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5).concat([n]);let cur=deck[0],mode="3d";
   const lowN=near.filter(k=>storeMins(k)<10).length;
   const th=mapTheme();setTC(th==="dark"?"#17181D":"#F4F3FA");
   L.innerHTML=`<div class="sheet mapfs${th==="light"?" lt":""}" role="dialog" aria-modal="true" aria-label="門市位置"><div class="mstage"><div class="mapbox" id="mapbox"></div>
@@ -800,7 +803,8 @@ function openMap(n){const L=$("#liff");L.hidden=false;
     $("#mpanel").innerHTML=`<div class="mpanel"><i class="mp-grab"></i>
       <div class="mp-top"><span class="mp-eye ${eye[0]}">${eye[1]}</span>${deck.length>1?`<span class="mp-pg"><button type="button" data-step="-1" aria-label="上一家">‹</button><span>${i<0?"–":i+1} / ${deck.length}</span><button type="button" data-step="1" aria-label="下一家">›</button></span>`:""}</div>
       <div class="mp-name"><b>${esc(cur.replace(/^台北(?=.{3,})/,""))}</b><span class="mp-w ${w<10?"low":""}">約<em>${w}</em>分</span></div>
-      <p class="mp-meta">現在等候 ${grp} 組${i>0?`・比 ${esc(n.replace(/^台北|門市$/g,""))} 少等 ${Math.max(0,storeMins(n)-w)} 分`:""}</p>
+      <p class="mp-meta">${(()=>{const t=trip(cur);if(!t)return `現在等候 ${grp} 組`;const net=storeMins(n)-w-t.go,hn=esc(n.replace(/^台北|門市$/g,""));
+        return `前面 ${grp} 組・${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${net>0?"ok":"no"}">${net>0?`總共快 ${net} 分`:`留在${hn}比較快`}</b>`})()}</p>
       <p class="mp-addr">${esc(addrOf(cur)||"")}</p>
       <div class="mp-a"><button type="button" class="mp-go" id="mtake">在這間線上取號</button><a class="mp-nav" id="nav" href="${navUrl(cur)}" target="_blank" rel="noopener">帶我去 ↗</a></div></div>`;
     L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const k=deck.indexOf(cur);sel(deck[k<0?0:(k+ +b.dataset.step+deck.length)%deck.length])});

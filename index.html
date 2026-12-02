@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202143213";
+const QT_BUILD="20261202162339";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1148,6 +1148,14 @@ html.mapopen .outer,html.mapopen .phone{visibility:hidden}html.mapopen #modal,ht
 .srow .sr-addr{font-size:12px;color:#9A9AB5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srow .sr-w{flex:none;font-size:13px;font-weight:700;color:#55558a;white-space:nowrap}.srow .sr-w em{font-style:normal;font-size:28px;font-weight:900;color:var(--ink);margin:0 3px;font-variant-numeric:tabular-nums}.srow .sr-w.low em{color:#1E8C55}
 @media (max-width:380px){.srow .sr-name{font-size:15.5px}.srow .sr-w em{font-size:24px}}
+
+.modal.mapfull{background:#1E1F26!important}.modal.mapfull.lt{background:#1F2052!important}   /* 面板下方、手機工具列後面也是面板色 */
+
+/* 底部導覽列改深藍，跟最上方的深藍上下呼應；手機工具列後面也是深藍 */
+.tabbar{background:#2D2E67!important;border-top:0!important;box-shadow:0 -6px 18px rgba(20,23,56,.12)!important}
+.tabbar button{color:#B9B8E0!important}
+.tabbar button[aria-current="page"],.tabbar button.on,.tabbar button[aria-selected="true"]{color:#F5A55A!important}
+.tabbar button *{color:inherit!important}.tabbar button svg{stroke:currentColor}
 </style>
 
 <div class="outer">
