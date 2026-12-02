@@ -481,9 +481,17 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 /* 「你在這」一律黃底，不被選取樣式蓋掉 */
 .mapfs .m3pin.me span,.mapfs.lt .m3pin.me span{display:inline!important;background:#F5C543!important;color:#2D2E67!important;text-shadow:none!important;border-radius:7px;padding:1px 6px;box-shadow:0 4px 12px rgba(176,122,0,.3)!important}
 .mapfs .m3pin.me u{display:inline!important}.mapfs .m3pin.me i{background:#F5C543!important;width:11px;height:11px;opacity:1}
+
+.pl-btn{display:grid;justify-items:center;width:100%;margin:8px 0 4px;border:0;border-radius:12px;background:#E8893A;color:#fff;font:inherit;font-weight:900;font-size:15px;padding:10px;cursor:pointer;line-height:1.3}.pl-btn small{font-size:11.5px;font-weight:700;opacity:.95}
+.sb.pl{display:grid;gap:10px}.pl-qr{display:flex;gap:12px;align-items:center;border:2px solid #2D2E67;border-radius:16px;padding:10px}
+.pl-qr .qr{width:128px;height:128px;flex:none}.pl-qr .qr svg{width:100%;height:100%}.pl-qr small{color:#6b6b90;font-weight:700}.pl-qr b{display:block;font-size:36px;line-height:1;color:#2D2E67}.pl-qr p{margin:6px 0 0;font-size:12.5px;color:#55558a}
+.pl-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}.pl-l li{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1.5px solid #E2E2EE;border-radius:12px;padding:8px 10px}
+.pl-l li.ok{border-color:#4BA882;background:#F1FAF5}.pl-l li.no{border-color:#E7A39A;background:#FDF1EF}
+.pl-l span{display:grid}.pl-l small{color:#6b6b90;font-size:12px}.pl-l em{font-style:normal;font-weight:900;color:#C2410C;display:grid;justify-items:end;white-space:nowrap}.pl-l i{font-style:normal;font-size:11px;color:#2E9E68}
+.pl-s{display:flex;justify-content:space-between;align-items:baseline;background:#FFF8E1;border:2px dashed #F0C44A;border-radius:12px;padding:8px 12px;font-weight:900}.pl-s b{font-size:24px;color:#C2410C}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202165636";
+const QT_BUILD="20261202172405";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -541,6 +549,7 @@ addEventListener("DOMContentLoaded",()=>{run();mo.observe(document.body,{subtree
   <div id="liff" hidden></div>
 </div></div>
 
+<script src="qrcode.js"></script>
 <script src="live.js"></script>
 <script src="stores.js"></script>
 <script>
@@ -679,7 +688,7 @@ document.addEventListener("click",e=>{
     if(a==="here"){me("我到了");bot("好的，櫃台已經在等你了 🙌")}
     if(a==="map")openMap(b.dataset.store);
     if(a==="share"){e.preventDefault();openShare()}
-    if(a==="pkin")pkCheckIn();if(a==="pkchg")openPkSheet();
+    if(a==="pkin")pkCheckIn();if(a==="pkchg")openPkSheet();if(a==="pklist")openPkListLine();
     if(a==="watch")openWait(b.dataset.open||"",b.dataset.lbl);
     if(a==="pick")togglePick(b.dataset.d);if(a==="home"){const t=mine();if(active(t))bot(homeCard(t))}return}
 });
@@ -1044,6 +1053,7 @@ function myDealsCard(t){const cp=tkCp(t),pk=tkPk(t);
   return `<div class="card cpc"><div class="hd">${HI("gift")}我的優惠・${esc(state.tkStore||myStore())}</div><div class="bd">
     ${cp.length?cp.map(id=>{const c=QC[id];return c?`<div class="cpn"><span class="cpn-l">${c.v}<small>${c.u}</small></span><span class="cpn-r"><b>${esc(c.t)}</b><small>${esc(c.from)}・今天・限本門市</small></span></div>`:""}).join(""):`<p style="margin:0">目前還沒有優惠券，選一個必買優惠或玩小遊戲就能拿 🎮</p>`}
     ${pk.length?`<p class="pkd">${QI("bag")}已預選：${pk.map(id=>esc((QD[id]||{}).t||id)).join("、")}</p>`:""}
+    ${pk.length+cp.length?`<button class="pl-btn" data-card="pklist">我的優惠清單・約省 $${plTotal(pk,cp).toLocaleString()}<small>${pk.length+cp.length} 項・到櫃台出示 QR，店員掃碼核對</small></button>`:""}
     <p class="dnote" style="padding:0">都綁在你的號碼 ${t.no}，到櫃台自動帶入</p></div>
     <div class="ft"><button data-card="home">看今天必買 3 件事</button><button class="watch" data-card="watch" data-open="lazy" data-lbl="門市必買優惠懶人包">${QI("book",{c:"#1E8E3E",a:"#1E8E3E"})}完整懶人包</button><button class="watch" data-card="watch" data-open="game:lm" data-lbl="小小店長">▶ 玩遊戲再拿券</button></div></div>`}
 function storeDealsCard(){const n=myStore(),ids=["acc100","trade","case"];
@@ -1053,6 +1063,18 @@ function preparedHTML(t){const pk=tkPk(t),cp=tkCp(t);if(!pk.length&&!cp.length)r
 function setTC(c){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c;
   // 地圖打開時，手機下方工具列後面也換成面板色（深色＝深灰、淺色＝深藍）；關掉恢復原本
   const B=c==="#17181D"?"#1E1F26":c==="#F4F3FA"?"#1F2052":"";[document.documentElement,document.body].forEach(e=>B?e.style.setProperty("background",B,"important"):e.style.removeProperty("background"))}
+
+/* 我的優惠清單：合計＋QR（櫃台掃了逐項核對；QR 只有號碼和優惠代碼） */
+const plTotal=(pk,cp)=>pk.reduce((a,id)=>a+((QD[id]||{}).per?0:((QD[id]||{}).sv||0)),0)+cp.reduce((a,id)=>{const m=/^\$(\d+)/.exec((QC[id]||{}).v||"");return a+(m?+m[1]:0)},0);
+function openPkListLine(){const t=mine(),pk=tkPk(t),cp=tkCp(t),ok=(t&&t.ok)||{},L=$("#liff");L.hidden=false;
+  const url=new URL("counter.html",location.href).href.split("#")[0]+"?vf="+[t?t.no:"-",pk.join("-")||"0",cp.join("-")||"0",state.myId||""].join(".");
+  const row=(id,k)=>{const d=k==="d"?QD[id]:QC[id];if(!d)return "";const v=k==="d"?(d.free||(d.sv?"$"+d.sv.toLocaleString():"")):d.v,st=ok[id];
+    return `<li class="${st===1?"ok":st===0?"no":""}"><span><b>${esc(d.t)}</b><small>${k==="d"?esc(d.at||"櫃台"):"優惠券・"+esc(d.from)}</small></span><em>${v}${st===1?"<i>✓ 已確認</i>":st===0?"<i>✕ 不符合</i>":""}</em></li>`};
+  L.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="我的優惠清單"><div class="sh"><div style="flex:1"><b>我的優惠清單</b><small>${esc(state.tkStore||myStore())}・今天</small></div><button id="lx" aria-label="關閉">✕</button></div>
+    <div class="sb pl"><div class="pl-qr"><div class="qr">${Q.qrSvg?Q.qrSvg(url):""}</div><div><small>號碼</small><b>${t?t.no:"—"}</b><p>到櫃台出示這個畫面，店員掃一下就能逐項核對</p></div></div>
+      <ol class="pl-l">${pk.map(id=>row(id,"d")).join("")}${cp.map(id=>row(id,"c")).join("")}</ol>
+      <div class="pl-s"><span>共 ${pk.length+cp.length} 項・今天約省</span><b>$${plTotal(pk,cp).toLocaleString()}</b></div></div></div>`;
+  $("#lx").onclick=closeLiff}
 function closeLiff(){const L=$("#liff");L.hidden=true;L.innerHTML="";setTC("#f1e4d2")}
 function catWait(c,n,v){return isLive(n)?qMins(v):storeMins(n)}
 

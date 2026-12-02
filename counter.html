@@ -131,9 +131,23 @@ body{background:#F2F2F7!important}
 .imps b{font-size:24px;line-height:1.1;color:#F5C543}.imps b small{font-size:13px;margin-left:3px;color:#fff}
 .imps span{font-size:12px;font-weight:700;color:#C9CAF0}
 .impbox .muted{color:#A9ABE0!important}
+
+#vfy[hidden]{display:none!important}
+#vfy{position:fixed;inset:0;z-index:30;background:rgba(13,18,64,.8);display:grid;place-items:center;padding:14px;overflow:auto}
+.vf{position:relative;background:#fff;color:#2D2E67;border-radius:20px;padding:20px;width:min(560px,100%);display:grid;gap:10px;max-height:calc(100vh - 28px);overflow:auto}
+.vf>small{color:#6b6b90;font-weight:700}.vf h2{margin:0;font-size:22px}.vf h2 b{font-size:34px}
+.vf-x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:#EFEFF6;font-size:16px;cursor:pointer}
+.vf-p{margin:0;font-weight:700}.vf-p b{color:#C2410C;font-size:20px}
+.vf-i{display:grid;grid-template-columns:40px 1fr auto;grid-template-areas:"ic t v" "b b b";gap:6px 10px;align-items:center;border:2px solid #E2E2EE;border-radius:14px;padding:10px 12px}
+.vf-i.ok{border-color:#4BA882;background:#F1FAF5}.vf-i.no{border-color:#E7A39A;background:#FDF1EF}
+.vf-ic{grid-area:ic;width:40px;height:40px}.vf-ic svg{width:40px;height:40px}.vf-t{grid-area:t;display:grid}.vf-t small{color:#6b6b90}.vf-v{grid-area:v;font-weight:900;color:#C2410C}
+.vf-b{grid-area:b;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vf-b button{border:2px solid #4BA882;background:#fff;color:#1E7A4C;border-radius:10px;padding:8px;font:inherit;font-weight:900;cursor:pointer}
+.vf-b button.on{background:#2E9E68;color:#fff}.vf-b button.no{border-color:#D9776A;color:#B5372A}.vf-b button.no.on{background:#C2410C;color:#fff;border-color:#C2410C}
+.vf-done{width:100%}.vfbtn{margin-left:auto}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202165248";
+const QT_BUILD="20261202172405";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -181,6 +195,7 @@ addEventListener("DOMContentLoaded",()=>{run();mo.observe(document.body,{subtree
 </header>
 <main id="app"></main>
 <div id="sheet" hidden></div>
+<div id="vfy" hidden></div>
 <div id="flash" hidden role="status"></div>
 
 <script src="qrcode.js"></script>
@@ -310,8 +325,10 @@ function sayHTML(t,cls){
 const pkLine=t=>`<p class="pkl">📱 ${esc(t.mdl||"新機")} 預購 ${esc(t.ord||"")}・<b>手機已備好</b>${t.esim?"・需要轉 eSIM":""}</p>`;
 /* 門市優惠：客人預選的「備貨」與優惠券，叫號前 3 位提醒先備好 */
 function dealsHTML(t,i){const D=Q.DEALS||{},C=Q.COUPONS||{},pk=t.pk||[],cp=t.cp||[];if(!pk.length&&!cp.length)return "";
+  const ok=t.ok||{},n=pk.length+cp.length,okN=Object.values(ok).filter(v=>v===1).length,dn=Object.keys(ok).length;
+  const vbtn=`<button class="btn sm vfbtn" data-verify="${t.id}">${dn?`核對 ${dn}/${n}・符合 ${okN}`:"🔍 核對優惠"}</button>`;
   const soon=i!=null&&i<3&&pk.length;
-  return `<div class="dls${soon?" soon":""}">${soon?'<b class="dsoon">⏰ 該備貨了</b>':""}${pk.map(id=>`<span class="dpk">${Q.icon?Q.icon(id):""}${esc((D[id]||{}).prep||(D[id]||{}).t||id)}</span>`).join("")}${cp.map(id=>`<span class="dcp">${Q.icon?Q.icon(id):""}${esc((C[id]||{}).t||id)}</span>`).join("")}</div>`}
+  return `<div class="dls${soon?" soon":""}">${soon?'<b class="dsoon">⏰ 該備貨了</b>':""}${pk.map(id=>`<span class="dpk">${Q.icon?Q.icon(id):""}${esc((D[id]||{}).prep||(D[id]||{}).t||id)}</span>`).join("")}${cp.map(id=>`<span class="dcp">${Q.icon?Q.icon(id):""}${esc((C[id]||{}).t||id)}</span>`).join("")}${vbtn}</div>`}
 /* 今天的效益（4 項一起列，給店長看；比賽可直接截圖） */
 function impactBoxHTML(){const IM=Q.impact?Q.impact(window.__room||{}):[];if(!IM.length)return "";
   return `<div class="impbox"><h4>今天的效益</h4><div class="imps">${IM.map(([t,v,u,s])=>`<div><b>${v}<small>${u}</small></b><span>${t}</span></div>`).join("")}</div><p class="muted" style="margin:4px 0 0;font-size:12px">等候時間以每位平均省 4.5 分估算；其他是實際筆數</p></div>`}
@@ -437,12 +454,37 @@ function openSheet(){
 $("#sessBtn").onclick=openSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden){$("#sheet").hidden=true;render()}});
 
+
+/* ================= 優惠核對：客人出示「我的優惠清單」QR，店員逐項按 ✓ 符合／✕ 不符合 =================
+   QR 內容：counter.html?vf=號碼.優惠代碼.券代碼.票號（只有代碼，沒有個資） */
+const VF_CHECK={trade:"請客人出示舊手機，櫃台估價",glass:"確認是續約／換約／新申辦",acc100:"配件結帳滿 $1,000",port:"確認是攜碼新申辦",family:"第二門以上同戶",case:"保護殼＋快充頭同時購買",loaner:"確認今天有送修",esim:"確認是當天取機",autopay:"確認已設定自動扣繳",add9:"辦完 30 分鐘內結帳",
+  c100:"號碼已綁定，直接折抵",g100:"號碼已綁定，直接折抵",exp100:"號碼已綁定，直接折抵",a9:"辦完 30 分鐘內加購",b100:"可與其他券併用",bglass:"現場代貼一次",b85:"配件單件",bsim:"轉 eSIM／搬資料一次"};
+function parseVf(v){const [no,pk,cp,id]=(v||"").split(".");const L=x=>x&&x!=="0"?x.split("-").filter(Boolean):[];return {no:no&&no!=="-"?no:"",pk:L(pk),cp:L(cp),id:id||""}}
+let VF=null;
+function openVerify(data){VF=Object.assign({ok:{}},data);const t=data.id&&V.all.find(x=>x.id===data.id);if(t){VF.no=t.no;VF.pk=t.pk||VF.pk;VF.cp=t.cp||VF.cp;VF.ok=Object.assign({},t.ok||{})}renderVerify()}
+function renderVerify(){const D=Q.DEALS||{},C=Q.COUPONS||{},el=$("#vfy");if(!VF){el.hidden=true;el.innerHTML="";return}
+  const items=VF.pk.map(id=>["d",id]).concat(VF.cp.map(id=>["c",id])),done=items.filter(([k,id])=>VF.ok[id]!=null).length,okN=items.filter(([k,id])=>VF.ok[id]===1).length;
+  const val=(k,id)=>{if(k==="d"){const d=D[id]||{};return d.free||(d.sv?"$"+d.sv.toLocaleString()+(d.per?"/月":""):"")}return (C[id]||{}).v||""};
+  const sum=items.reduce((a,[k,id])=>{if(VF.ok[id]!==1)return a;if(k==="d"){const d=D[id]||{};return a+(d.per?0:(d.sv||0))}const m=/^\$(\d+)/.exec((C[id]||{}).v||"");return a+(m?+m[1]:0)},0);
+  el.hidden=false;el.innerHTML=`<div class="vf"><button class="vf-x" data-vfx aria-label="關閉">✕</button>
+    <small>優惠核對${VF.id&&conn?"・已連線，結果會回傳給客人":""}</small><h2>${VF.no?`號碼 <b>${esc(VF.no)}</b>`:"客人還沒取號"}</h2>
+    <p class="vf-p">${done}/${items.length} 項已核對・符合 ${okN} 項・實際折抵 <b>$${sum.toLocaleString()}</b></p>
+    ${items.length?items.map(([k,id])=>{const d=k==="d"?D[id]:C[id];if(!d)return "";const st=VF.ok[id];
+      return `<div class="vf-i ${st===1?"ok":st===0?"no":""}"><span class="vf-ic">${Q.icon?Q.icon(k==="d"?id:(Q.CP_ICON||{})[id]||"gift"):""}</span><span class="vf-t"><b>${esc(d.t)}</b><small>${esc(VF_CHECK[id]||(k==="d"?d.at:"優惠券"))}</small></span><span class="vf-v">${esc(val(k,id))}</span>
+        <span class="vf-b"><button class="${st===1?"on":""}" data-vf="${id}" data-v="1">✓ 符合</button><button class="no ${st===0?"on":""}" data-vf="${id}" data-v="0">✕ 不符合</button></span></div>`}).join(""):`<p>這份清單沒有勾選任何優惠。</p>`}
+    <button class="btn dark vf-done" data-vfx>${done===items.length&&items.length?"核對完成":"先關閉"}</button></div>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vf],[data-vfx],[data-verify]");if(!b)return;
+  if(b.dataset.verify){const t=V.all.find(x=>x.id===b.dataset.verify);if(t)openVerify({no:t.no,pk:t.pk||[],cp:t.cp||[],id:t.id});return}
+  if(b.dataset.vfx!=null){VF=null;renderVerify();if(location.search.includes("vf="))history.replaceState(null,"",location.pathname+location.hash);return}
+  const id=b.dataset.vf,v=+b.dataset.v;VF.ok[id]=VF.ok[id]===v?null:v;if(VF.ok[id]==null)delete VF.ok[id];renderVerify();
+  if(VF.id&&conn)conn.patch("/tickets/"+VF.id,{ok:VF.ok}).catch(()=>flash&&flash("沒有送出，請再按一次"))});
 /* ================= 啟動 ================= */
 (function boot(){
   const fromLink=Q.parseLink(),saved=Q.sess.load();
   if(fromLink){sess=saved&&saved.room===fromLink.room?Object.assign({},saved,{d:fromLink.d||saved.d}):fromLink;Q.sess.save(sess)}
   else sess=saved;
   if(sess)start();else renderSetup();
+  const vf=new URLSearchParams(location.search).get("vf");if(vf)setTimeout(()=>openVerify(parseVf(vf)),sess?1500:0);   // 掃客人的優惠清單 QR 進來
 })();
 </script>
 </body>
