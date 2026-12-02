@@ -479,7 +479,7 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .mapfs.lt .m3load{color:#8A8AA8}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202163643";
+const QT_BUILD="20261202164514";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -790,7 +790,7 @@ function openMap(n){const L=$("#liff");L.hidden=false;
   // 跟 App 同一套算法：等候＋路程越短越推薦（走路 30 分內算走路，否則算搭車）
   const trip=k=>{if(k===n||!c0||!GEO[k])return null;const R=6371,r=x=>x*Math.PI/180,A=c0,B=GEO[k],h=Math.sin(r(B[0]-A[0])/2)**2+Math.cos(r(A[0]))*Math.cos(r(B[0]))*Math.sin(r(B[1]-A[1])/2)**2,km=2*R*Math.asin(Math.sqrt(h))*1.3,walk=Math.round(km*1000/80),ride=Math.max(5,Math.round(km*2.5+6));return{walk,ride,go:walk<=30?walk:ride}};
   const cost=k=>storeMins(k)+(trip(k)?trip(k).go:0);
-  const deck=near.filter(k=>storeMins(k)<storeMins(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5).concat([n]);let cur=deck[0],mode="3d";
+  const deck=near.filter(k=>storeMins(k)<storeMins(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);deck.unshift(n);let cur=n,mode="3d";   // 你在這放第一張
   const lowN=near.filter(k=>storeMins(k)<10).length;
   const th=mapTheme();setTC(th==="dark"?"#17181D":"#F4F3FA");
   L.innerHTML=`<div class="sheet mapfs${th==="light"?" lt":""}" role="dialog" aria-modal="true" aria-label="門市位置"><div class="mstage"><div class="mapbox" id="mapbox"></div>
@@ -798,7 +798,7 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       <div class="mglass mhud"><div class="mh1"><b id="mclock">TPE ${clk()}</b><i class="live"></i>即時</div><div class="mh2"><i class="lo"></i><em>${lowN} 家</em> 10 分內・附近 ${near.length} 家</div></div><span class="msp"></span></div>
     <div class="mtools"><button type="button" class="mglass mtool" id="mth" aria-label="${th==="dark"?"切換淺色地圖":"切換深色地圖"}">${THEME_ICON(th)}</button><button type="button" class="mglass mtool" id="mv">Google</button><button type="button" class="mglass mtool" id="mloc" aria-label="回到這家"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
     <div id="mpanel"></div></div></div>`;
-  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=cur===n?["me","你在這"]:i===0?["low","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
+  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=cur===n?["me","你在這"]:i===1?["low","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
     const grp=isLive(cur)?VL.waiting.length:Math.max(1,Math.round(w/4));
     $("#mpanel").innerHTML=`<div class="mpanel"><i class="mp-grab"></i>
       <div class="mp-top"><span class="mp-eye ${eye[0]}">${eye[1]}</span>${deck.length>1?`<span class="mp-pg"><button type="button" data-step="-1" aria-label="上一家">‹</button><span>${i<0?"–":i+1} / ${deck.length}</span><button type="button" data-step="1" aria-label="下一家">›</button></span>`:""}</div>

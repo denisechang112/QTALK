@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202163029";
+const QT_BUILD="20261202164514";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1627,7 +1627,7 @@ function mapShellHTML(city){const names=(ALL_STORES[city]||[]).filter(n=>GEO[n])
 const mClock=()=>new Date().toLocaleTimeString("en-GB",{hour12:false,timeZone:"Asia/Taipei"});
 /* 底部資訊面板：一打開就選好「最推薦」，左右滑換下一家 */
 function mpanelHTML(n,deck){if(!n)return "";const w=storeWait(n),t=tripOf(n),i=deck.indexOf(n),short=n.replace(/^台北(?=.{3,})/,"");
-  const eye=n===HOME?["me","你在這"]:i===0?["best","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
+  const eye=n===HOME?["me","你在這"]:i===(deck[0]===HOME?1:0)?["best","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
   const go=t?(t.walk<=30?t.walk:t.ride):0,net=t?t.save-go:0,hn=esc(HOME.replace(/門市$/,""));
   const trip=t?`${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${net>0?"ok":"no"}">${net>0?`總共快 ${net} 分`:`留在${hn}比較快`}</b>`:"你就在這家";
   return `<div class="mpanel"><i class="mp-grab"></i>
@@ -1748,7 +1748,7 @@ function realMap(box,city,sel,onSel){return loadML().then(ml=>new Promise((res,r
     const api={map,cur:sel,select(n){api.cur=n;names.forEach(x=>mk[x]&&mk[x].getElement().classList.toggle("sel",x===n));const h=GEO[HOME],g=n&&GEO[n];
       if(!n){rtok.dead=true;setRoute({type:"FeatureCollection",features:[]});overview();return}
       showRoute(h,g,n);
-      if(g){const pts=h&&n!==HOME&&kmBetween(h,g)<6?[h,g]:[g],la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);   // 鏡頭飛過去；卡片蓋住下半部，所以下方多留空間
+      if(g){const pts=n===HOME?[g].concat(nearestTo(HOME,8).filter(x=>GEO[x]&&storeWait(x)<10).slice(0,3).map(x=>GEO[x])):h&&kmBetween(h,g)<6?[h,g]:[g],la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);   // 鏡頭飛過去；卡片蓋住下半部，所以下方多留空間
         const H=holder.clientHeight,cb=((box.parentNode.querySelector("#mcard .mpanel")||{}).offsetHeight||220)+30,top=Math.min(96,H*.18),bot=Math.max(60,Math.min(cb,H-top-120)),dur=first?2400:1100;first=false;
         const B=[[Math.min(...lo)-.003,Math.min(...la)-.003],[Math.max(...lo)+.003,Math.max(...la)+.003]],opt={padding:{top,bottom:bot,left:48,right:84},pitch:55,bearing:-17,maxZoom:15.6};
         // 先用不傾斜的方式算出能框住兩家的位置，再傾斜成 3D；最遠只拉到 13.3，建築才立得起來
@@ -1765,8 +1765,8 @@ function realMap(box,city,sel,onSel){return loadML().then(ml=>new Promise((res,r
     let first=true;setTimeout(()=>api.select(sel),250);res(api)})}))}
 function bindStoreMap(m,city,onPick,focus){const box=m.querySelector("#smap");if(!box)return;
   const names=(ALL_STORES[city]||[]).filter(n=>GEO[n]);const cost=n=>{const t=tripOf(n);return storeWait(n)+(t?(t.walk<=30?t.walk:t.ride):0)};
-  const deck=nearestTo(HOME,8).filter(n=>names.includes(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(GEO[HOME]&&names.includes(HOME))deck.push(HOME);
-  if(focus&&GEO[focus]&&!deck.includes(focus))deck.splice(Math.max(0,deck.length-1),0,focus);
+  const deck=nearestTo(HOME,8).filter(n=>names.includes(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(GEO[HOME]&&names.includes(HOME))deck.unshift(HOME);   // 你在這放第一張：多數人會留在原門市取號
+  if(focus&&GEO[focus]&&!deck.includes(focus))deck.push(focus);
   let sel=(focus&&GEO[focus])?focus:(deck[0]||null),api=null,mode=U.map3d===false?"flat":"real";
   const mc=m.querySelector("#mcard");
   const card=()=>{mc.innerHTML=mpanelHTML(sel,deck);
@@ -1795,7 +1795,7 @@ function openStorePick(asMap){
     if(!names.length)return `<p class="muted">找不到「${esc(q)}」，換個關鍵字試試。</p>`;
     // 跟地圖同一套：依「等候＋路程」排序，第一家人少的標「最推薦」
     const go=n=>{const t=tripOf(n);return n===HOME?0:t?(t.walk<=30?t.walk:t.ride):99},cost=n=>storeWait(n)+go(n);
-    const sorted=[...names].sort((a,b)=>cost(a)-cost(b)),best=sorted.find(n=>n!==HOME&&storeWait(n)<10&&cost(n)<cost(HOME)),hn=esc(HOME.replace(/^台北|門市$/g,""));
+    const sorted=[...names].sort((a,b)=>(a===HOME?-1:b===HOME?1:cost(a)-cost(b))),best=sorted.find(n=>n!==HOME&&storeWait(n)<10&&cost(n)<cost(HOME)),hn=esc(HOME.replace(/^台北|門市$/g,""));
     return sorted.map(n=>{const w=storeWait(n),t=tripOf(n),grp=Math.max(0,Math.round(w/3.5)),net=t?t.save-go(n):0;
       const sub=n===HOME?`你目前選的門市・前面 ${grp} 組`:t?`前面 ${grp} 組・${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${net>0?"ok":"no"}">${net>0?`總共快 ${net} 分`:`留在${hn}比較快`}</b>`:`${q?cityOf(n)+"・":""}前面 ${grp} 組`;
       return `<button type="button" class="srow${n===HOME?" cur":""}${n===best?" best":""}" data-home="${n}" aria-pressed="${n===HOME}" aria-label="${n}，約 ${w} 分">
