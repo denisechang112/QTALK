@@ -479,7 +479,7 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .mapfs.lt .m3load{color:#8A8AA8}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202163029";
+const QT_BUILD="20261202163643";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1046,7 +1046,9 @@ function storeDealsCard(){const n=myStore(),ids=["acc100","trade","case"];
   return `<div class="card reco deal"><div class="hd">${HI("bag")}${esc(n)}・本月優惠</div><div class="rcs">${ids.map(id=>{const d=QD[id];return `<div class="rc"><div class="rc-img dl"><span class="dchip">${QI(id)}</span></div><b>${esc(d.t)}</b><small>${esc(d.s)}</small><button data-card="take">取號領券</button></div>`}).join("")}</div><p class="dnote">你目前還沒有號碼，取號後就能預選、領券 🙂</p></div>`}
 function preparedHTML(t){const pk=tkPk(t),cp=tkCp(t);if(!pk.length&&!cp.length)return "";
   return `<p class="prep">${pk.length?`✅ 已備好：${pk.map(id=>esc((QD[id]||{}).prep||(QD[id]||{}).t||id)).join("、")}`:""}${pk.length&&cp.length?"<br>":""}${cp.length?`🎁 優惠：${cp.map(id=>esc((QC[id]||{}).t||id)).join("、")}`:""}</p>`}
-function setTC(c){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c}
+function setTC(c){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c;
+  // 地圖打開時，手機下方工具列後面也換成面板色（深色＝深灰、淺色＝深藍）；關掉恢復原本
+  const B=c==="#17181D"?"#1E1F26":c==="#F4F3FA"?"#1F2052":"";[document.documentElement,document.body].forEach(e=>B?e.style.setProperty("background",B,"important"):e.style.removeProperty("background"))}
 function closeLiff(){const L=$("#liff");L.hidden=true;L.innerHTML="";setTC("#f1e4d2")}
 function catWait(c,n,v){return isLive(n)?qMins(v):storeMins(n)}
 
