@@ -1059,6 +1059,8 @@ svg.qi{display:block}
 .mp-meta{margin:0;font-size:13.5px;font-weight:700;color:#55558a}.mp-meta b{white-space:nowrap}.mp-meta b.ok{color:#2E8B57}.mp-meta b.no{color:#9a4a0a}
 .mp-addr{margin:0;font-size:12px;color:#9A9AB5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mp-a{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:6px}
+.storepick .slist .mpanel .mp-a:has(> :only-child){grid-template-columns:1fr}
+.storepick .slist .mpanel .mp-a a.mp-nav{display:flex;align-items:center;justify-content:center;text-decoration:none;height:48px;border-radius:14px;font-weight:900;font-size:15.5px}
 .storepick .slist .mpanel .mp-a button{height:48px;padding:0;justify-content:center;border-radius:14px;font:inherit;font-weight:900;font-size:15.5px;box-shadow:none}
 .storepick .slist .mpanel .mp-go{background:var(--ink);color:#fff;border:0}
 .storepick .slist .mpanel .mp-nav{background:#fff;color:var(--ink);border:1.5px solid rgba(45,46,103,.35)}
@@ -1610,7 +1612,7 @@ function mpanelHTML(n,deck){if(!n)return "";const w=storeWait(n),t=tripOf(n),i=d
   <div class="mp-name"><b>${short}</b><span class="mp-w ${w<10?"low":""}">約<em>${w}</em>分</span></div>
   <p class="mp-meta">前面 ${Math.max(0,Math.round(w/3.5))} 組・${trip}</p>
   <p class="mp-addr">${STORE_ADDR[n]||""}</p>
-  <div class="mp-a"><button type="button" class="mp-go" data-home="${n}">${n===HOME?"就在這家取號":"選這家取號"}</button><button type="button" class="mp-nav" data-gmap="${n}">帶我去</button></div></div>`}
+  <div class="mp-a"><button type="button" class="mp-go" data-home="${n}">${n===HOME?"就在這家取號":"選這家取號"}</button>${n===HOME?"":`<a class="mp-nav" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(gQ(n))}&travelmode=${t&&t.walk>30?"transit":"walking"}" target="_blank" rel="noopener">帶我去 ↗</a>`}</div></div>`}
 /* 簡圖（不用網路） */
 function flatMap(box,city,sel){const names=(ALL_STORES[city]||[]).filter(geoIn),{a0,a1,o0,o1}=MAP_BOX;
   const X=l=>Math.min(88,Math.max(12,(l-o0)/(o1-o0)*100)),Y=a=>Math.min(95,Math.max(5,(a1-a)/(a1-a0)*100));
@@ -1744,7 +1746,7 @@ function bindStoreMap(m,city,onPick){const box=m.querySelector("#smap");if(!box)
   const card=()=>{mc.innerHTML=mpanelHTML(sel,deck);
     mc.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>step(+b.dataset.step));
     mc.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>onPick(b.dataset.home));
-    mc.querySelectorAll("[data-gmap]").forEach(b=>b.onclick=()=>{if(api){try{api.map.remove()}catch(e){}}openGmap(b.dataset.gmap,n=>{if(n!==HOME){setHome(n);toast("info",`已切換到${n}`,"",1800)}fullRender()})})};
+    };
   const step=d=>{const i=deck.indexOf(sel);pick(deck[i<0?0:(i+d+deck.length)%deck.length])};
   let sx=null;mc.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});mc.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1)});
   const pick=n=>{sel=n;card();if(api)api.select(n);else{flatMap(box,city,sel);bindFlat()}};
