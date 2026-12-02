@@ -479,7 +479,7 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .mapfs.lt .m3load{color:#8A8AA8}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202141012";
+const QT_BUILD="20261202141737";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -809,7 +809,8 @@ function openMap(n){const L=$("#liff");L.hidden=false;
   const lineRoute=(a,b)=>{if(!MAP)return;rtok.dead=true;const tok=rtok={dead:false},M=MAP,clear={type:"FeatureCollection",features:[]};M.__route=clear;const s0=M.getSource("route");if(s0)s0.setData(clear);
     if(a===b||!GEO[a]||!GEO[b])return;const A=GEO[a],B=GEO[b],km=Math.hypot(A[0]-B[0],(A[1]-B[1])*.9)*111,mode=km<=2.2?"foot":"car",straight=[[A[1],A[0]],[B[1],B[0]]];
     const go=c=>{if(tok.dead||MAP!==M)return;M.__route={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:c}}]};drawRoute(M,"route",c,tok)};
-    roadRoute(A,B,mode).then(go).catch(()=>go(straight))};
+    const ph=setTimeout(()=>{if(!tok.dead&&!tok.got&&MAP===M){M.__route={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:straight}}]};const s1=M.getSource("route");if(s1)s1.setData(M.__route)}},1500);
+    roadRoute(A,B,mode).then(c=>{tok.got=1;clearTimeout(ph);go(c)}).catch(()=>{clearTimeout(ph);go(straight)})};
   const fitPts=(ks,dur)=>{const P=ks.map(x=>GEO[x]).filter(Boolean),la=P.map(p=>p[0]),lo=P.map(p=>p[1]);
     const B=[[Math.min(...lo)-.002,Math.min(...la)-.002],[Math.max(...lo)+.002,Math.max(...la)+.002]],o={padding:pad(),pitch:55,bearing:-17,maxZoom:15};
     const brg=P.length===2?Math.atan2((P[1][1]-P[0][1])*Math.cos(P[0][0]*Math.PI/180),P[1][0]-P[0][0])*180/Math.PI:-17;
@@ -880,11 +881,12 @@ function roadRoute(a,b,mode){ // a,b = [lat,lng]；回傳 [[lng,lat],...]
   if(ROUTE_MEM[key])return Promise.resolve(ROUTE_MEM[key]);
   try{const v=localStorage.getItem(key);if(v){const c=JSON.parse(v);ROUTE_MEM[key]=c;return Promise.resolve(c)}}catch(e){}
   const pts=`${a[1]},${a[0]};${b[1]},${b[0]}`,q="?overview=full&geometries=geojson",
-    urls=mode==="foot"?[`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pts}${q}`]
-                      :[`https://routing.openstreetmap.de/routed-car/route/v1/driving/${pts}${q}`,`https://router.project-osrm.org/route/v1/driving/${pts}${q}`];
-  const one=u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+    car=[`https://routing.openstreetmap.de/routed-car/route/v1/driving/${pts}${q}`,`https://router.project-osrm.org/route/v1/driving/${pts}${q}`],
+    foot=[`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pts}${q}`],
+    urls=mode==="foot"?foot.concat(car):car.concat(foot);   // 一個服務不通就換下一個
+  const one=u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
     return fetch(u,{signal:ac.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{const c=j&&j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates;if(!c||c.length<2)throw new Error("no route");return c})};
-  const tryAll=i=>i>=urls.length?Promise.reject(new Error("route failed")):one(urls[i]).catch(()=>tryAll(i+1));
+  const tryAll=i=>i>=urls.length?Promise.reject(new Error("route failed")):one(urls[i]).catch(e=>{console.warn("[叫號說] 路線服務失敗",urls[i].split("/route/")[0],e&&e.message);return tryAll(i+1)});
   return tryAll(0).then(c=>{const s=c.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);ROUTE_MEM[key]=s;try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}return s})}
 /* 把路線從起點一路「畫」到終點（約 1 秒） */
 function drawRoute(map,srcId,coords,tok){const src=()=>map.getSource(srcId);if(!coords||coords.length<2){const s=src();if(s)s.setData({type:"FeatureCollection",features:[]});return}

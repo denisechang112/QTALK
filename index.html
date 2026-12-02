@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202141012";
+const QT_BUILD="20261202141737";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1686,11 +1686,12 @@ function roadRoute(a,b,mode){ // a,b = [lat,lng]；回傳 [[lng,lat],...]
   if(ROUTE_MEM[key])return Promise.resolve(ROUTE_MEM[key]);
   try{const v=localStorage.getItem(key);if(v){const c=JSON.parse(v);ROUTE_MEM[key]=c;return Promise.resolve(c)}}catch(e){}
   const pts=`${a[1]},${a[0]};${b[1]},${b[0]}`,q="?overview=full&geometries=geojson",
-    urls=mode==="foot"?[`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pts}${q}`]
-                      :[`https://routing.openstreetmap.de/routed-car/route/v1/driving/${pts}${q}`,`https://router.project-osrm.org/route/v1/driving/${pts}${q}`];
-  const one=u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+    car=[`https://routing.openstreetmap.de/routed-car/route/v1/driving/${pts}${q}`,`https://router.project-osrm.org/route/v1/driving/${pts}${q}`],
+    foot=[`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${pts}${q}`],
+    urls=mode==="foot"?foot.concat(car):car.concat(foot);   // 一個服務不通就換下一個
+  const one=u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
     return fetch(u,{signal:ac.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{const c=j&&j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates;if(!c||c.length<2)throw new Error("no route");return c})};
-  const tryAll=i=>i>=urls.length?Promise.reject(new Error("route failed")):one(urls[i]).catch(()=>tryAll(i+1));
+  const tryAll=i=>i>=urls.length?Promise.reject(new Error("route failed")):one(urls[i]).catch(e=>{console.warn("[叫號說] 路線服務失敗",urls[i].split("/route/")[0],e&&e.message);return tryAll(i+1)});
   return tryAll(0).then(c=>{const s=c.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);ROUTE_MEM[key]=s;try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}return s})}
 /* 把路線從起點一路「畫」到終點（約 1 秒） */
 function drawRoute(map,srcId,coords,tok){const src=()=>map.getSource(srcId);if(!coords||coords.length<2){const s=src();if(s)s.setData({type:"FeatureCollection",features:[]});return}
@@ -1723,7 +1724,8 @@ function realMap(box,city,sel,onSel){return loadML().then(ml=>new Promise((res,r
     const showRoute=(h,g,n)=>{rtok.dead=true;const tok=rtok={dead:false};setRoute({type:"FeatureCollection",features:[]});if(!h||!g||n===HOME)return;
       const t=tripOf(n),mode=t&&t.walk<=30?"foot":"car",straight=[[h[1],h[0]],[g[1],g[0]]];
       const go=c=>{if(tok.dead)return;routeData={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:c}}]};drawRoute(map,"route",c,tok)};
-      roadRoute(h,g,mode).then(go).catch(()=>go(straight))};
+      const ph=setTimeout(()=>{if(!tok.dead&&!tok.got){routeData={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:straight}}]};setRoute(routeData)}},1500);   // 路線還沒回來先放直線
+      roadRoute(h,g,mode).then(c=>{tok.got=1;clearTimeout(ph);go(c)}).catch(()=>{clearTimeout(ph);go(straight)})};
     names.forEach(n=>{const el=document.createElement("div");el.innerHTML=mpinHTML(n,sel);const b=el.firstChild;b.onclick=()=>onSel(n);mk[n]=new ml.Marker({element:b,anchor:"center"}).setLngLat([GEO[n][1],GEO[n][0]]).addTo(map)});
     const overview=()=>{const pts=[HOME].concat(nearestTo(HOME,8)).filter(x=>GEO[x]).map(x=>GEO[x]),la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);
       map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:{top:50,bottom:70,left:30,right:30},pitch:50,bearing:-17,maxZoom:14.6,duration:700})};
