@@ -491,7 +491,7 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .pl-s{display:flex;justify-content:space-between;align-items:baseline;background:#FFF8E1;border:2px dashed #F0C44A;border-radius:12px;padding:8px 12px;font-weight:900}.pl-s b{font-size:24px;color:#C2410C}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261203134652";
+const QT_BUILD="20261203144225";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -704,8 +704,8 @@ $("#backBtn").onclick=()=>{if(!$("#liff").hidden)closeLiff()};
 function mine(){return state.myId?VT().all.find(t=>t.id===state.myId)||null:null}
 const active=t=>t&&(t.st==="w"||t.st==="c");
 function waitOf(t,v){v=v||VT();const i=v.waiting.findIndex(x=>x.id===t.id),a=i<0?[]:v.waiting.slice(0,i);return {ahead:a.length,mins:Math.max(1,Math.round(a.reduce((s,x)=>s+(CATS[x.cat]?CATS[x.cat].t:10),0)/3+2))}}
-function qMins(v){return Math.max(2,Math.round(v.waiting.reduce((s,x)=>s+(CATS[x.cat]?CATS[x.cat].t:10),0)/3+2))}
-function storeMins(n){if(isLive(n))return qMins(VL);return ST?Math.max(2,ST.storeWait(n)):8}
+function qMins(v){return Math.max(2,Math.round(v.waiting.reduce((s,x)=>s+(CATS[x.cat]?CATS[x.cat].t:10),0)/3+3))}   // 跟 App 同一個公式（3 個櫃台＋3 分），兩邊數字一致
+function storeMins(n){if(isLive(n))return qMins(VL);if(DEMO&&n===myStore()&&VD&&VD.waiting&&VD.waiting.length)return qMins(VD);return ST?Math.max(2,ST.storeWait(n)):8}
 const demoTag=n=>isLive(n)||DEMO?"":`<p class="demo">示意：這間門市還沒接上叫號系統，用模擬的隊伍展示流程。</p>`;
 function ticketCard(t,title){const w=waitOf(t),docs=(CATS[t.cat]||CATS["異動/諮詢/維修"]).docs;
   return `<div class="card"><div class="hd">${title||"取號成功"}・${esc(state.tkStore||myStore())}</div><div class="bd"><div class="no">${t.no}</div><p>${esc(t.cat)}</p>

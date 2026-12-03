@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261203134652";
+const QT_BUILD="20261203143858";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1205,6 +1205,7 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .mi-ck{flex:none;width:18px;height:18px;border-radius:5px;background:#2E9E68;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
 .md-l li.no{opacity:.55}.md-l li.no .mi-ck{background:#C2410C}.md-l li.no span{text-decoration:line-through}
 .md-f{margin:0;font-size:12.5px;color:#6b6b90;font-weight:700}.md-f a{color:#2E7D5B;white-space:nowrap}
+.h2{position:relative}.h2-more{margin-left:auto;align-self:center;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
 </style>
 
 <div class="outer">
@@ -1285,7 +1286,7 @@ const NEAR={"台北文創門市":["約 1 公里","約 1.5 公里","約 2 公里"
 function hashN(t){let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))%9973;return h}
 function peakOf(n){if(KNOWN_PEAK[n])return KNOWN_PEAK[n];const h=hashN(n),base=[3,4,5,4,4,6,7,8,7,5,5,4];return base.map((v,i)=>Math.max(1,Math.min(10,v+((h>>(i%5))%3)-1)))}
 function cityOf(n){return Object.keys(ALL_STORES).find(c=>ALL_STORES[c].includes(n))}
-function storeWait(n){if(typeof HOME!=="undefined"&&n===HOME)return peakOf(n)[5]*3;const W=[4,6,7,9,12,15,18,22,26];return W[hashN(n+"w")%W.length]}   // 示意：各門市等候時間拉開，地圖上才看得出哪家人少
+function storeWait(n){if(typeof HOME!=="undefined"&&n===HOME){if(!storeWait.b){storeWait.b=1;try{if(S&&S.queue)return Math.max(2,Math.round(baseWait()))}catch(e){}finally{storeWait.b=0}}return peakOf(n)[5]*3}const W=[4,6,7,9,12,15,18,22,26];return W[hashN(n+"w")%W.length]}   // 示意：各門市等候時間拉開，地圖上才看得出哪家人少
 let HOME="台北文創門市",STORES=[];
 function buildStores(){const others=ALL_STORES[cityOf(HOME)].filter(n=>n!==HOME).slice(0,3),D=NEAR[HOME]||["同縣市","同縣市","同縣市"];
   STORES=[HOME,...others].map((n,i)=>({name:n,dist:i?D[i-1]:"你在這裡",peak:peakOf(n)}))}
@@ -1564,7 +1565,7 @@ function videoCard(v,solo){
     <div class="vcap"><span>${esc(v.label)}</span><span>${v.dur}</span>${v.ask&&!(S.me&&["waiting","called"].includes(meState()))?`<label class="interest" title="取號時一起問"><input type="checkbox" data-ask="${v.ask}" ${(U.chips||[]).includes(v.ask)?"checked":""}><span>${(U.chips||[]).includes(v.ask)?"✓ 已加入":"＋ 有興趣"}</span></label>`:""}</div></div>`;
 }
 function carousel(list,key){return `<div class="vcar" data-car="${key}"><div class="vwrap"><div class="vids">${list.map(v=>videoCard(v)).join("")}</div></div><div class="vnav"><button class="varrow" data-vs="-1" aria-label="上一支影片" disabled>‹</button><div class="vdots">${list.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div><button class="varrow" data-vs="1" aria-label="下一支影片">›</button></div></div>`}
-function videosHTML(list=PROMO_VIDEOS,title="排隊時先看一下"){return `<div class="h2"><span>影片</span><h3>${title}</h3></div>${carousel(list,"main")}`}
+function videosHTML(list=PROMO_VIDEOS,title="排隊時先看一下",more){return `<div class="h2"><span>影片</span><h3>${title}</h3>${more?`<button type="button" class="h2-more" data-tolearn>小遊戲・課程 ›</button>`:""}</div>${carousel(list,"main")}`}
 
 /* ---- 員工後台：問題洞察（連點標題 3 下）・可依區域、年齡層切換（示意數據） ---- */
 const REGIONS={north:{n:"北區",c:["基隆市","台北市","新北市","桃園市","新竹"]},central:{n:"中區",c:["苗栗縣","台中市","彰化縣","南投縣","雲林縣"]},south:{n:"南區",c:["嘉義","台南市","高雄市","屏東縣"]},east:{n:"東區・離島",c:["宜蘭縣","花蓮縣","台東縣","澎湖縣","金門縣"]}};
@@ -1936,7 +1937,7 @@ function openDesk(){if(LIVE.on){toast("info","現場模式","叫號請用櫃台�
   document.addEventListener("click",e=>{if(!e.target.closest("#appBody .shout")&&!onBoard(e))return;n++;clearTimeout(tm);tm=setTimeout(()=>n=0,700);if(n>=3){n=0;openDesk()}})})();
 
 /* ---- 長輩模式・語音叫號・語言 ---- */
-const PREF={big:store.get("qt-big")==="1",voice:store.get("qt-voice")!=="0",lang:["zh","en","ja","ko","vi","id"].includes(store.get("qt-lang"))?store.get("qt-lang"):"zh"};
+const PREF={devsc:/[?&]devsc/.test(location.search),big:store.get("qt-big")==="1",voice:store.get("qt-voice")!=="0",lang:["zh","en","ja","ko","vi","id"].includes(store.get("qt-lang"))?store.get("qt-lang"):"zh"};
 function applyBig(){$("#phone").classList.toggle("big",PREF.big)}
 const TTS_LANG={zh:"zh-TW",en:"en-US",ja:"ja-JP",ko:"ko-KR",vi:"vi-VN",id:"id-ID"};
 /* 挑語音：Mac / iPhone 的語音清單裡有一堆搞笑音效聲（Albert、Eddy、Grandpa、Bubbles⋯），排在前面會被選到，聽起來很怪。排除它們，優先用系統預設與高品質語音 */
@@ -2282,7 +2283,7 @@ function ticketInner(){
   return `<div class="top"><div><span class="lab">STORE VOICE CARD</span><div class="no">${t.no}</div><div class="row" style="margin-top:6px">${tag(t.cat)}${t.no[0]==="R"?'<span class="tagc white">預約</span>':""}${t.prio?'<span class="tagc white">優先</span>':""}</div></div><div class="pt">${portrait(t.no)}</div></div>
     <div class="stat"><div><small>前面還有</small><b>${w.ahead}<span>組</span></b></div><div><small>預估等候</small><b>${w.mins}<span>分</span></b></div></div>
     <div class="meter"><i class="orange" style="width:${Math.max(4,prog)}%"></i></div>
-    ${t.sc?`<div class="scn"><span class="tagc">模擬情境</span><b>${t.sc.name}</b></div>`:""}
+    ${t.sc&&PREF.devsc?`<div class="scn"><span class="tagc">模擬情境</span><b>${t.sc.name}</b></div>`:""}
     ${t.log&&t.log.length?`<div class="say"><small>排隊動態</small>${t.log.map(m=>`<div>・${esc(m)}</div>`).join("")}</div>`:""}
     ${t.text?`<div class="say"><small>你寫給櫃台的話</small>${esc(t.text)}</div>`:""}
     ${t.family?`<div class="fam">叫號時也會通知 ${esc(t.family.name)}（${maskPhone(t.family.phone)}）</div>`:""}`;
@@ -2485,8 +2486,7 @@ function mineHTML(){
   ${called?"":`${notifyRowHTML(t,w)}
   ${near?`<div class="box nearbox"><h4>快輪到你了！前面剩 ${w.ahead} 組</h4><p>請回到櫃台附近，把證件拿出來。</p>${U.out?`<button class="btn dark sm" id="away" style="justify-self:start">我回到門市了</button>`:""}</div>`:""}
   ${todo3HTML(t,docs,near)}
-  ${videosHTML()}
-  ${near?"":`<button type="button" class="t3-more" id="toLearn2">${QI("game")}<span><b>等候時看看</b><small>小遊戲・防詐影片・今天的免費課程</small></span><i>›</i></button>`}`}`;
+  ${videosHTML(PROMO_VIDEOS,"等候時看看",!near)}`}`;
 }
 function doneHTML(){
   const t=S.me;
@@ -2518,9 +2518,10 @@ function todo3HTML(t,docs,near){const C=QD().COUPONS,D=QD().DEALS,has=!!t,pk=(t&
     ${cp.includes("g100")?"":`<p class="t3-p">防詐任務三選一，完成就送 $100 配件券：</p><div class="me0-go"><button type="button" class="lz-pk" data-lzgo="video">看影片</button><button type="button" class="lz-pk" data-lzgo="quiz">做測驗</button><button type="button" class="lz-pk" data-lzgo="game">玩遊戲</button></div>`}
     ${walkExp?`<button type="button" class="lz-pk t3-exp" data-lzgo="exp">在門市？去體驗區試 iPhone Duo，再拿一張 $100 券</button>`:""}
     <p class="t3-p" style="font-weight:500">防詐測驗第 2、3 輪過關，還能翻牌抽加碼。</p>${OFFICIAL_CP}`;
-  return `<div class="box t3box"><h4>${near?"輪到你之前，先做好這些":has?"等候時做好 3 件事":"取號前，先做好 3 件事"}</h4>
+  const showDeals=!(has&&(pk.length||cp.length)),nRows=showDeals?3:2;   // 上面已有「我的優惠」卡，就不重複
+  return `<div class="box t3box"><h4>${near?"輪到你之前，先做好這些":has?`等候時做好 ${nRows} 件事`:"取號前，先做好 3 件事"}</h4>
     ${row("docs","check","證件準備好了嗎",nd===nAll?"都帶齊了 👍":`${nd} / ${nAll}・點開勾選`,nd===nAll&&nAll>0,docBody)}
-    ${row("deals","book","今天必買優惠懶人包",pk.length?`已預選 ${pk.length} 項・櫃台會先備好`:`${Object.keys(D).length} 項優惠・最多省 $${lzMax().toLocaleString()}`,pk.length>0,"",true)}
+    ${showDeals?row("deals","book","今天必買優惠懶人包",pk.length?`已預選 ${pk.length} 項・櫃台會先備好`:`${Object.keys(D).length} 項優惠・最多省 $${lzMax().toLocaleString()}`,pk.length>0,"",true):""}
     ${row("cp","gift","$100 優惠券",cp.length?`已拿 ${cp.length} 張・點開看怎麼再拿`:"看影片、做測驗或玩遊戲就送",cp.includes("g100"),cpBody)}
   </div>`}
 function mineEmptyHTML(){const cats=Object.keys(CATS),cat=CATS[U.picked]?U.picked:cats[0];
@@ -2545,7 +2546,7 @@ function bindMine(){
   bindPickup();bindDeals();bindLazyOpen();
   document.querySelectorAll("#appBody [data-lzgo]").forEach(b=>b.onclick=()=>lzGo(b.dataset.lzgo));
   document.querySelectorAll("[data-t3]").forEach(b=>b.onclick=()=>{const k=b.dataset.t3,cur=U.open3||(document.querySelector(".nearbox")?"docs":"");U.open3=cur===k?"none":k;fullRender()});
-  const tl2=$("#toLearn2");if(tl2)tl2.onclick=()=>go("learn");
+  const tl2=$("#toLearn2");if(tl2)tl2.onclick=()=>go("learn");document.querySelectorAll("[data-tolearn]").forEach(b=>b.onclick=()=>go("learn"));
   document.querySelectorAll("[data-mcat]").forEach(b=>b.onclick=()=>{if(U.picked!==b.dataset.mcat){U.picked=b.dataset.mcat;U.docs=new Set()}fullRender()});
   const g=$("#goTake");if(g)g.onclick=()=>go("queue");
   const h=$("#hold");if(h)h.onclick=()=>{holdMe();fullRender()};
