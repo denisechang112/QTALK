@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261203133901";
+const QT_BUILD="20261203134652";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1194,6 +1194,17 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .lz-bar .btn.ghost{flex:0 0 auto;align-self:center;display:flex;align-items:center;justify-content:center;height:52px;padding:0 16px!important;background:var(--ink)!important;color:#fff!important;border:0!important;border-radius:14px;box-shadow:none!important;font-size:15px;white-space:nowrap}
 .pl-sum{display:flex;justify-content:space-between;align-items:baseline;background:#FFF8E1;border:2px dashed #F0C44A;border-radius:14px;padding:10px 14px;font-weight:900}
 .pl-sum b{font-size:28px;color:#C2410C}
+
+.mydeal{background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:12px 14px;display:grid;gap:8px;margin:12px 0}
+.md-h{display:flex;justify-content:space-between;align-items:baseline}.md-h b{font-size:17px;color:var(--ink)}.md-h span{font-weight:800;color:#55558a}.md-h em{font-style:normal;font-size:22px;font-weight:900;color:#C2410C}
+.md-b{display:flex;gap:12px;align-items:flex-start}
+.md-qr{flex:none;width:96px;border:0;background:none;padding:0;display:grid;justify-items:center;gap:2px;cursor:pointer}.md-qr svg{width:96px;height:96px;display:block}.md-qr small{font-size:11px;color:#6b6b90;font-weight:700}
+.md-l{list-style:none;margin:0;padding:0;display:grid;gap:5px;flex:1;min-width:0}
+.md-l li{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink)}.md-l li span{flex:1;min-width:0;line-height:1.3}
+.md-l em{font-style:normal;font-weight:900;color:#C2410C;white-space:nowrap}
+.mi-ck{flex:none;width:18px;height:18px;border-radius:5px;background:#2E9E68;color:#fff;font-style:normal;font-size:12px;display:grid;place-items:center}
+.md-l li.no{opacity:.55}.md-l li.no .mi-ck{background:#C2410C}.md-l li.no span{text-decoration:line-through}
+.md-f{margin:0;font-size:12.5px;color:#6b6b90;font-weight:700}.md-f a{color:#2E7D5B;white-space:nowrap}
 </style>
 
 <div class="outer">
@@ -2361,7 +2372,7 @@ const lzSave=ids=>ids.reduce((a,id)=>a+((QD().DEALS[id]||{}).per?0:((QD().DEALS[
 function lzMax(){const D=QD();let m=0;LZ_CATS.forEach(c=>{m=Math.max(m,lzSave(D.dealsFor(c,false).concat(LZ_ALL.filter(x=>!D.dealsFor(c,false).includes(x)))))});return m}
 function lazyBanHTML(){const D=QD(),n=Object.keys(D.DEALS||{}).length;if(!n)return "";
   return `<button type="button" class="lzban" data-lazy="1"><span class="lzb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg></span><span class="lzb-t"><small>${esc(HOME)}・今天</small><b>門市必買優惠懶人包</b><em>${n} 項優惠・最多省 $${lzMax().toLocaleString()}・先看再取號</em></span><span class="lzb-go">打開 ›</span></button>`}
-function bindLazyOpen(){document.querySelectorAll("[data-lazy]").forEach(b=>b.onclick=()=>openLazy())}
+function bindLazyOpen(){document.querySelectorAll("[data-lazy]").forEach(b=>b.onclick=e=>{e.preventDefault();openLazy()})}
 function lzDeal(id,canPick,pk){const d=QD().DEALS[id];if(!d)return "";const on=pk.includes(id);
   const val=d.free?d.free:d.sv?`省 $${d.sv.toLocaleString()}${d.per?"/月":""}`:"";
   const act=d.walk?`<span class="lz-tag">到店才有</span>`:`<button type="button" class="lz-ck ${on?"on":""}" data-lzpk="${id}" role="checkbox" aria-checked="${on}" aria-label="勾選 ${esc(d.t)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`;
@@ -2470,6 +2481,7 @@ function mineHTML(){
   const called=st==="called";
   return `<div id="calledWrap">${calledInner()}</div>
   <div class="ticket ${pop?"pop":""}" id="ticketWrap">${ticketInner()}</div>
+  ${myDealsInline(t)}
   ${called?"":`${notifyRowHTML(t,w)}
   ${near?`<div class="box nearbox"><h4>快輪到你了！前面剩 ${w.ahead} 組</h4><p>請回到櫃台附近，把證件拿出來。</p>${U.out?`<button class="btn dark sm" id="away" style="justify-self:start">我回到門市了</button>`:""}</div>`:""}
   ${todo3HTML(t,docs,near)}
@@ -2520,6 +2532,15 @@ function mineEmptyHTML(){const cats=Object.keys(CATS),cat=CATS[U.picked]?U.picke
   <button type="button" class="t3-more" id="toLearn2">${QI("game")}<span><b>等候時看看</b><small>小遊戲・防詐影片・今天的免費課程</small></span><i>›</i></button>`}
 
 function lzGo(k){if(k==="game")goGames();else if(k==="video")goFraudVideo();else if(k==="quiz")goQuiz();else grantCpExp()}
+/* 我的號碼：直接看到勾好的優惠＋QR，到櫃台不用再點開 */
+function myDealsInline(t){const pk=t.pk||[],cp=t.cp||[],n=pk.length+cp.length;if(!n)return "";
+  const D=QD().DEALS,C=QD().COUPONS,ok=t.ok||{},tot=pkTotal(pk,cp),done=Object.keys(ok).length;
+  const row=(id,k)=>{const d=k==="d"?D[id]:C[id];if(!d)return "";const v=k==="d"?(d.free||(d.sv?`$${d.sv.toLocaleString()}`:"")):d.v,st=ok[id];
+    return `<li class="${st===1?"ok":st===0?"no":""}"><i class="mi-ck">${st===0?"✕":"✓"}</i><span>${esc(d.t)}</span><em>${v}</em></li>`};
+  return `<section class="mydeal" aria-label="我的優惠"><div class="md-h"><b>我的優惠・${n} 項</b><span>約省 <em>$${tot.toLocaleString()}</em></span></div>
+    <div class="md-b"><button type="button" class="md-qr" data-pklist aria-label="放大 QR Code">${QTLive.qrSvg?QTLive.qrSvg(verifyUrl()):""}<small>點我放大</small></button>
+      <ul class="md-l">${pk.map(id=>row(id,"d")).join("")}${cp.map(id=>row(id,"c")).join("")}</ul></div>
+    <p class="md-f">${done?`櫃台已核對 ${done}/${n} 項`:"到櫃台出示 QR，店員掃一下就能逐項核對"}・<a href="#" data-lazy>改選優惠</a></p></section>`}
 function bindMine(){
   bindPickup();bindDeals();bindLazyOpen();
   document.querySelectorAll("#appBody [data-lzgo]").forEach(b=>b.onclick=()=>lzGo(b.dataset.lzgo));
