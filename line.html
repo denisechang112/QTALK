@@ -489,9 +489,11 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .pl-l li.ok{border-color:#4BA882;background:#F1FAF5}.pl-l li.no{border-color:#E7A39A;background:#FDF1EF}
 .pl-l span{display:grid}.pl-l small{color:#6b6b90;font-size:12px}.pl-l em{font-style:normal;font-weight:900;color:#C2410C;display:grid;justify-items:end;white-space:nowrap}.pl-l i{font-style:normal;font-size:11px;color:#2E9E68}
 .pl-s{display:flex;justify-content:space-between;align-items:baseline;background:#FFF8E1;border:2px dashed #F0C44A;border-radius:12px;padding:8px 12px;font-weight:900}.pl-s b{font-size:24px;color:#C2410C}
+
+.stk.n{background:#EFEFF6!important;color:#6b6b90!important}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261203144225";
+const QT_BUILD="20261203150942";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -994,14 +996,14 @@ function pkCard(){const p=state.pk,t=pkTicket(),no=(t&&t.no)||p.no||"R…";
   return `<div class="card pkc"><div class="hd">📱 取機預約・${esc(p.store)}</div><div class="bd"><div class="no">${no}</div><p>開賣日 ${p.slot}–${PK_SLOTS[PK_SLOTS.indexOf(p.slot)+1]||"14:00"}・${PK_MODEL} 預購 ${PK_ORD}</p>
     <p>📋 請帶：身分證、付款證明、舊手機（要轉 eSIM 的話）</p><p style="font-size:12px;color:#6b7086">到店後按「我到門市了」報到，就會優先叫號。</p></div>
     <div class="ft"><button data-card="pkin">我到門市了（報到）</button><button data-card="pkchg">改時段</button><button class="watch" data-card="watch" data-open="v:SIM卡轉eSIM教學" data-lbl="SIM 卡轉 eSIM 教學">▶ 先看 eSIM 教學</button></div></div>`}
-function openPkSheet(){const p=state.pk;let st=p?p.store:myStore(),sl=p?p.slot:null;
+function openPkSheet(){const p=state.pk;let st=p?p.store:myStore(),sl=p?p.slot:null;const alloc=myStore();   // 已配貨：機子保留在這家
   const near=[st,...STORE_LIST.filter(x=>x.c===(ST?ST.cityOf(st):"台北市")&&x.n!==st).map(x=>x.n)].slice(0,4);
   const L=$("#liff");L.hidden=false;
   const draw=()=>{L.innerHTML=`<div class="sheet${L.dataset.o?" noanim":""}" role="dialog" aria-modal="true" aria-label="預約取機"><div class="sh"><div style="flex:1"><b>叫號說・預約取機</b><small>新機開賣日</small></div><button id="lx" aria-label="關閉">✕</button></div>
     <div class="sb">
       <div class="pkord"><span>📱</span><div><b>${PK_MODEL} 預購訂單</b><small>訂單編號 TW-${PK_ORD}（已從會員帶入）</small><em>✓ 已付款・已配貨</em></div></div>
-      <div class="lbl"><i>1</i>到哪間門市取機？<em>庫存來自門市庫存地圖</em></div>
-      <div class="slist">${near.map(n=>{const [l,c]=stockL(n);return `<button data-pks="${esc(n)}" aria-pressed="${n===st}" ${c==="x"?"disabled":""}><b>${esc(n)}</b><small>${esc(addrOf(n))}</small><span class="w stk ${c}">${l}</span></button>`}).join("")}</div>
+      <div class="lbl"><i>1</i>到哪間門市取機？<em>機子已保留在 ${esc(alloc.replace(/^台北/,""))}</em></div>
+      <div class="slist">${near.map(n=>{const a=n===alloc;return `<button data-pks="${esc(n)}" aria-pressed="${n===st}"><b>${esc(n)}</b><small>${a?"✓ 你的機子在這裡":"改到這家要調貨，開賣後 1–2 天可取"}</small><span class="w stk ${a?"g":"n"}">${a?"已配貨":"需調貨"}</span></button>`}).join("")}</div>
       <div class="lbl"><i>2</i>選取機時段（開賣日）</div>
       <div class="pkslots">${PK_SLOTS.map(x=>{const n=leftL(st,x);return `<button data-pkt="${x}" aria-pressed="${x===sl}" ${n?"":"disabled"}>${x}<small>${n?`剩 ${n} 位`:"額滿"}</small></button>`}).join("")}</div>
       <div class="err" id="err"></div>

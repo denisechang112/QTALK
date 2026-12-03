@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261203143858";
+const QT_BUILD="20261203150942";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1206,6 +1206,8 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .md-l li.no{opacity:.55}.md-l li.no .mi-ck{background:#C2410C}.md-l li.no span{text-decoration:line-through}
 .md-f{margin:0;font-size:12.5px;color:#6b6b90;font-weight:700}.md-f a{color:#2E7D5B;white-space:nowrap}
 .h2{position:relative}.h2-more{margin-left:auto;align-self:center;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
+
+.pk-stores em.n{background:#EFEFF6;color:#6b6b90}
 </style>
 
 <div class="outer">
@@ -2435,12 +2437,12 @@ function pickupCardHTML(){const p=U.pickup;return `<div class="pktk"><span class
   <div class="row" style="gap:8px"><button class="btn sm" id="pkChg" type="button">改時段</button><button class="btn sm" id="pkCancel" type="button">取消預約</button></div></div>
   <div class="box"><h4>取機要帶的東西</h4><div class="docs">${["身分證","付款證明或訂單簡訊","舊手機（要轉資料、轉 eSIM 的話）"].map(d=>`<span class="pk-doc">${d}</span>`).join("")}</div></div>
   <div class="box"><h4>取機前先看懂</h4><button class="pk-vid" id="pkVid" type="button"><span class="th" style="background-image:url(${KNOW_VIDEOS[0].poster})"></span><span><b>SIM 卡轉 eSIM 教學</b><small>1:00・新機沒有實體卡槽，先看一下</small></span></button></div>`}
-function openPickup(){let st=U.pickup?U.pickup.store:HOME,sl=U.pickup?U.pickup.slot:null;
+function openPickup(){let st=U.pickup?U.pickup.store:HOME,sl=U.pickup?U.pickup.slot:null;const alloc=HOME;   // 已付款・已配貨：機子已保留在這家，不用再看庫存
   const near=[HOME,...(ALL_STORES[cityOf(HOME)]||[]).filter(n=>n!==HOME)].slice(0,4);
   const draw=()=>modal(`<div class="sheet pksheet"><h3>預約取機</h3>
     <div class="pk-ord"><span class="pic">📱</span><span><b>${PK_MODEL} 預購訂單</b><small>訂單編號 TW-${PK_ORD}（已從會員帶入）</small><em>✓ 已付款・已配貨</em></span></div>
-    <div class="pk-lbl"><i>1</i>到哪間門市取機？<small>庫存來自門市庫存地圖</small></div>
-    <div class="pk-stores">${near.map(n=>{const [l,c]=stockOf(n);return `<button type="button" data-pkst="${esc(n)}" aria-pressed="${n===st}" ${c==="x"?"disabled":""}><span><b>${esc(n)}</b><small>${esc((STORE_ADDR&&STORE_ADDR[n])||cityOf(n)||"")}</small></span><em class="${c}">${l}</em></button>`}).join("")}</div>
+    <div class="pk-lbl"><i>1</i>到哪間門市取機？<small>機子已保留在 ${esc(alloc.replace(/^台北/,""))}</small></div>
+    <div class="pk-stores">${near.map(n=>{const a=n===alloc;return `<button type="button" data-pkst="${esc(n)}" aria-pressed="${n===st}"><span><b>${esc(n)}</b><small>${a?"✓ 你的機子在這裡":"改到這家要調貨，開賣後 1–2 天可取"}</small></span><em class="${a?"g":"n"}">${a?"已配貨":"需調貨"}</em></button>`}).join("")}</div>
     <div class="pk-lbl"><i>2</i>選取機時段（開賣日）</div>
     <div class="pk-slots">${PK_SLOTS.map(x=>{const n=slotLeft(st,x);return `<button type="button" data-pksl="${x}" aria-pressed="${x===sl}" ${n?"":"disabled"}>${x}<small>${n?`剩 ${n} 位`:"額滿"}</small></button>`}).join("")}</div>
     <div class="acts"><button class="btn ghost" type="button" id="pkX">取消</button><button class="btn pk-go" type="button" id="pkOk" ${sl?"":"disabled"}>${sl?`確認預約 ${sl}`:"請選時段"}</button></div></div>`,m=>{
