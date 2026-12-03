@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261203151421";
+const QT_BUILD="20261203151501";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -2442,7 +2442,7 @@ function openPickup(){let st=U.pickup?U.pickup.store:HOME,sl=U.pickup?U.pickup.s
   const draw=()=>modal(`<div class="sheet pksheet"><h3>預約取機</h3>
     <div class="pk-ord"><span class="pic">📱</span><span><b>${PK_MODEL} 預購訂單</b><small>訂單編號 TW-${PK_ORD}（已從會員帶入）</small><em>✓ 已付款・已配貨</em></span></div>
     <div class="pk-lbl"><i>1</i>到哪間門市取機？<small>${PK_MODEL} 已保留在 ${esc(alloc.replace(/^台北/,""))}</small></div>
-    <div class="pk-stores">${near.map(n=>{const a=n===alloc;return `<button type="button" data-pkst="${esc(n)}" aria-pressed="${n===st}"><span><b>${esc(n)}</b><small>${a?"✓ 你的 ${PK_MODEL} 在這裡":"改到這家要調貨，開賣後 1–2 天可取"}</small></span><em class="${a?"g":"n"}">${a?"已配貨":"需調貨"}</em></button>`}).join("")}</div>
+    <div class="pk-stores">${near.map(n=>{const a=n===alloc;return `<button type="button" data-pkst="${esc(n)}" aria-pressed="${n===st}"><span><b>${esc(n)}</b><small>${a?"✓ 你的 "+PK_MODEL+" 在這裡":"改到這家要調貨，開賣後 1–2 天可取"}</small></span><em class="${a?"g":"n"}">${a?"已配貨":"需調貨"}</em></button>`}).join("")}</div>
     <div class="pk-lbl"><i>2</i>選取機時段（開賣日）</div>
     <div class="pk-slots">${PK_SLOTS.map(x=>{const n=slotLeft(st,x);return `<button type="button" data-pksl="${x}" aria-pressed="${x===sl}" ${n?"":"disabled"}>${x}<small>${n?`剩 ${n} 位`:"額滿"}</small></button>`}).join("")}</div>
     <div class="acts"><button class="btn ghost" type="button" id="pkX">取消</button><button class="btn pk-go" type="button" id="pkOk" ${sl?"":"disabled"}>${sl?`確認預約 ${sl}`:"請選時段"}</button></div></div>`,m=>{
