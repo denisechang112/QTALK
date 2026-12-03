@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261202172405";
+const QT_BUILD="20261203133901";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1190,7 +1190,8 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .pl-t{flex:1;min-width:0;display:grid}.pl-t b{font-size:15px}.pl-t small{font-size:12px;color:#6b6b90;display:flex;align-items:center;gap:3px}
 .pl-v{display:grid;justify-items:end;font-weight:900;color:#C2410C;white-space:nowrap}.pl-v i{font-style:normal;font-size:11.5px;color:#2E9E68}.pl-i.no .pl-v i{color:#B5372A}
 .pl-t small svg{width:13px!important;height:13px!important;flex:none}.pl-i .lz-ic.sm{width:40px;height:40px;flex:none}.pl-i .lz-ic.sm svg{width:24px;height:24px}
-.lz-bar .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.lz-bar{align-items:center;padding:10px 16px calc(12px + env(safe-area-inset-bottom))!important;margin:0!important}
+.lz-bar .btn.ghost{flex:0 0 auto;align-self:center;display:flex;align-items:center;justify-content:center;height:52px;padding:0 16px!important;background:var(--ink)!important;color:#fff!important;border:0!important;border-radius:14px;box-shadow:none!important;font-size:15px;white-space:nowrap}
 .pl-sum{display:flex;justify-content:space-between;align-items:baseline;background:#FFF8E1;border:2px dashed #F0C44A;border-radius:14px;padding:10px 14px;font-weight:900}
 .pl-sum b{font-size:28px;color:#C2410C}
 </style>
@@ -2379,18 +2380,24 @@ function lazyHTML(){const D=QD(),C=D.COUPONS,st=meState(),has=st==="waiting"||st
     <div class="lz-sum"><span class="lz-ic sm">${QI("coins")}</span><span>辦「${esc(cat.split("/")[0])}」照這樣買，今天約省 <b>$${sum.toLocaleString()}</b></span></div>
     <section><h4>③ 怎麼拿 $100 優惠券</h4><div class="lz-list">${ways.map(([id,how,go])=>{const got=cp.includes(id);return `<div class="lz-d lz-w ${got?"got":""}"><span class="lz-ic" aria-hidden="true">${got?QI("check",{a:"#4BA882"}):QI(QTLive.CP_ICON[id])}</span><span class="lz-dt"><b>${esc(C[id].from)}</b><small>${esc(how)}</small></span><span class="lz-r">${got?`<span class="lz-v">已拿到</span>`:go?go.map(([k,l])=>`<button type="button" class="lz-pk" data-lzgo="${k}">${l}</button>`).join(""):""}</span></div>`}).join("")}</div>
       <p class="lz-fine">每張號碼同一種券限領 1 次・券和預選都綁在號碼上，到櫃台自動帶入，不用出示</p>${OFFICIAL_CP}</section>
-    <div class="lz-bar">${selN?`<button class="btn pk-go" type="button" data-pklist>我的優惠清單<small>${selN} 項・約省 $${selTot.toLocaleString()}・出示 QR</small></button>`:`<button class="btn pk-go" type="button" disabled>勾選想要的優惠<small>勾了會自動幫你加總</small></button>`}${has?"":`<button class="btn ghost" type="button" data-lztake>去取號</button>`}</div>
+    <div class="lz-bar">${selN?`<button class="btn pk-go" type="button" data-pklist>我的優惠清單<small>${selN} 項・${selTot?`約省 $${selTot.toLocaleString()}`:"現場折扣"}・出示 QR</small></button>`:`<button class="btn pk-go" type="button" disabled>勾選想要的優惠<small>勾了會自動幫你加總</small></button>`}${has?"":`<button class="btn ghost" type="button" data-lztake>去取號</button>`}</div>
     <p class="lz-fine">示意優惠內容・實際以門市公告為準</p></div>`}
 function openLazy(){const scrollY=($("#modal .sheet.lz")||{}).scrollTop||0;
   modal(lazyHTML(),m=>{const sh=m.querySelector(".sheet.lz");if(sh)sh.scrollTop=scrollY;
     m.querySelectorAll("[data-lzx]").forEach(b=>b.onclick=closeModal);
     m.querySelector(".modal").onclick=e=>{if(e.target.classList.contains("modal"))closeModal()};
     m.querySelectorAll("[data-lzc]").forEach(b=>b.onclick=()=>{U.lzCat=b.dataset.lzc;openLazy()});
-    m.querySelectorAll("[data-lzrow]").forEach(r=>r.onclick=e=>{if(e.target.closest("a,[data-lzgo]"))return;togglePk(r.dataset.lzrow);openLazy();setTimeout(openLazy,60)});   // 整列都能點來勾選
-    const pl=m.querySelector("[data-pklist]");if(pl)pl.onclick=()=>openPkList();
+    m.querySelectorAll("[data-lzrow]").forEach(r=>r.onclick=e=>{if(e.target.closest("a,[data-lzgo]"))return;togglePk(r.dataset.lzrow);refreshLazy(m);setTimeout(()=>refreshLazy(m),120)});   // 整列都能點來勾選；原地更新，不重畫整頁（不會跳回最上面）
+    bindLzBar(m);
     m.querySelectorAll("[data-lzgo]").forEach(b=>b.onclick=()=>{closeModal();if(b.dataset.lzgo==="game")goGames();else if(b.dataset.lzgo==="video")goFraudVideo();else if(b.dataset.lzgo==="quiz")goQuiz();else grantCpExp()});
     const tk=m.querySelector("[data-lztake]");if(tk)tk.onclick=()=>{closeModal();if(U.lzCat&&!U.picked)U.picked=U.lzCat;go("queue");setTimeout(()=>{const e=$("#take");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)};
   })}
+/* 勾選後只更新勾勾、上方加總和下方按鈕，捲動位置不動 */
+function refreshLazy(m){const pk=myPk(),tmp=document.createElement("div");tmp.innerHTML=lazyHTML();
+  m.querySelectorAll("[data-lzrow]").forEach(r=>{const on=pk.includes(r.dataset.lzrow);r.classList.toggle("on",on);const c=r.querySelector(".lz-ck");if(c){c.classList.toggle("on",on);c.setAttribute("aria-checked",on)}});
+  ["lz-stats","lz-bar"].forEach(k=>{const a=m.querySelector("."+k),b=tmp.querySelector("."+k);if(a&&b)a.replaceWith(b)});bindLzBar(m)}
+function bindLzBar(m){const pl=m.querySelector("[data-pklist]");if(pl)pl.onclick=()=>openPkList();
+  const tk=m.querySelector(".lz-bar [data-lztake]");if(tk)tk.onclick=()=>{closeModal();if(U.lzCat&&!U.picked)U.picked=U.lzCat;go("queue");setTimeout(()=>{const e=$("#take");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},80)}}
 /* 懶人包「去拿」遊戲券：帶到小遊戲選擇區（小小店長／防詐偵探），讓客人自己挑 */
 /* 防詐任務的另一條路：看完〈1 分鐘看懂：12 種常見詐騙〉也能拿 $100 券（長輩不用玩遊戲） */
 function goFraudVideo(){go("learn");
