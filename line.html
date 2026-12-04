@@ -491,10 +491,10 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .pl-s{display:flex;justify-content:space-between;align-items:baseline;background:#FFF8E1;border:2px dashed #F0C44A;border-radius:12px;padding:8px 12px;font-weight:900}.pl-s b{font-size:24px;color:#C2410C}
 
 .stk.n{background:#EFEFF6!important;color:#6b6b90!important}
-.m3pin.here{pointer-events:none;z-index:3}.rtlbl{pointer-events:none;font-size:12px;font-weight:700;line-height:1.2;color:#fff;background:rgba(38,40,52,.92);border:1.5px solid #9EA3B8;border-radius:10px;padding:5px 9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}.rtlbl b{margin-right:5px}.rtlbl em{font-style:normal;color:#F5C543}.rtlbl.hot{background:#E8893A;border-color:#F5C543;color:#1b1b22;z-index:4}.rtlbl.hot em{color:#1b1b22}.m3pin.here i{animation:herePulse 1.6s ease-out infinite}@keyframes herePulse{0%{box-shadow:0 0 0 0 rgba(245,197,67,.7)}100%{box-shadow:0 0 0 18px rgba(245,197,67,0)}}
+.m3pin.here{pointer-events:none;z-index:3}.mapfs .m3pin.pair u{display:inline}.mapfs .m3pin.pair span{background:#1F3A2E;color:#fff;border:1.5px solid #5FD39A;border-radius:7px;padding:1px 6px;text-shadow:none}.mapfs .m3pin.pair{z-index:2}.rtlbl{pointer-events:none;font-size:12px;font-weight:700;line-height:1.2;color:#fff;background:rgba(38,40,52,.92);border:1.5px solid #9EA3B8;border-radius:10px;padding:5px 9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}.rtlbl b{margin-right:5px}.rtlbl em{font-style:normal;color:#F5C543}.rtlbl.hot{background:#E8893A;border-color:#F5C543;color:#1b1b22;z-index:4}.rtlbl.hot em{color:#1b1b22}.m3pin.here i{animation:herePulse 1.6s ease-out infinite}@keyframes herePulse{0%{box-shadow:0 0 0 0 rgba(245,197,67,.7)}100%{box-shadow:0 0 0 18px rgba(245,197,67,0)}}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261204163532";
+const QT_BUILD="20261204164809";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -805,8 +805,8 @@ function openMap(n){const L=$("#liff");L.hidden=false;
   // 跟 App 一樣：一打開就選好「最推薦」的人少門市並畫路線；你選的門市放最後、標「你在這」
   // 跟 App 同一套算法：等候＋路程越短越推薦（走路 30 分內算走路，否則算搭車）
   const trip=k=>{if((k===n&&!HERE)||!c0||!GEO[k])return null;const R=6371,r=x=>x*Math.PI/180,A=c0,B=GEO[k],h=Math.sin(r(B[0]-A[0])/2)**2+Math.cos(r(A[0]))*Math.cos(r(B[0]))*Math.sin(r(B[1]-A[1])/2)**2,km=2*R*Math.asin(Math.sqrt(h))*1.3,walk=Math.round(km*1000/80),ride=Math.max(5,Math.round(km*2.5+6));return{walk,ride,go:walk<=30?walk:ride}};
-  const cost=k=>storeMins(k)+(trip(k)?trip(k).go:0);
-  const deck=HERE?near.slice().sort((a,b)=>cost(a)-cost(b)).slice(0,6):near.filter(k=>storeMins(k)<storeMins(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(!HERE)deck.unshift(n);let cur=HERE?deck[0]:n,mode="3d";const O=HERE?"__here":n,PAIR=HERE?deck.slice(0,2):[];   // 你在這放第一張
+  const cost=k=>HERE?storeMins(k)*100+dd(c0,GEO[k]):storeMins(k)+(trip(k)?trip(k).go:0);
+  const deck=HERE?near.slice(0,6).sort((a,b)=>cost(a)-cost(b)):near.filter(k=>storeMins(k)<storeMins(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(!HERE)deck.unshift(n);let cur=HERE?deck[0]:n,mode="3d";const O=HERE?"__here":n,PAIR=HERE?deck.slice(0,2):[];   // 你在這放第一張
   const lowN=near.filter(k=>storeMins(k)<10).length;
   const th=mapTheme();setTC(th==="dark"?"#17181D":"#F4F3FA");
   L.innerHTML=`<div class="sheet mapfs${th==="light"?" lt":""}" role="dialog" aria-modal="true" aria-label="門市位置"><div class="mstage"><div class="mapbox" id="mapbox"></div>
@@ -814,19 +814,19 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       <div class="mglass mhud"><div class="mh1"><b id="mclock">TPE ${clk()}</b><i class="live"></i>即時</div><div class="mh2"><i class="lo"></i><em>${lowN} 家</em> 10 分內・附近 ${near.length} 家</div></div><span class="msp"></span></div>
     <div class="mtools"><button type="button" class="mglass mtool" id="mth" aria-label="${th==="dark"?"切換淺色地圖":"切換深色地圖"}">${THEME_ICON(th)}</button><button type="button" class="mglass mtool" id="mv">Google</button><button type="button" class="mglass mtool" id="mloc" aria-label="回到這家"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
     <div id="mpanel"></div></div></div>`;
-  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=cur===n&&!HERE?["me","你在這"]:i===(HERE?0:1)?["low","最推薦・人少又近"]:HERE&&i===1?["low","第二推薦"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
+  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=cur===n&&!HERE?["me","你在這"]:HERE&&i===0?["low","最推薦・等最少"]:HERE&&i===1?["low","第二推薦"]:i===1?["low","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
     const grp=isLive(cur)?VL.waiting.length:Math.max(1,Math.round(w/4));
     $("#mpanel").innerHTML=`<div class="mpanel"><i class="mp-grab"></i>
       <div class="mp-top"><span class="mp-eye ${eye[0]}">${eye[1]}</span>${deck.length>1?`<span class="mp-pg"><button type="button" data-step="-1" aria-label="上一家">‹</button><span>${i<0?"–":i+1} / ${deck.length}</span><button type="button" data-step="1" aria-label="下一家">›</button></span>`:""}</div>
       <div class="mp-name"><b>${esc(cur.replace(/^台北(?=.{3,})/,""))}</b><span class="mp-w ${w<10?"low":""}">約<em>${w}</em>分</span></div>
-      <p class="mp-meta">${(()=>{const t=trip(cur);if(!t)return `現在等候 ${grp} 組`;if(HERE)return `前面 ${grp} 組・${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${i===0?"ok":"no"}">總共約 ${w+t.go} 分</b>`;const net=storeMins(n)-w-t.go,hn=esc(n.replace(/^台北|門市$/g,""));
+      <p class="mp-meta">${(()=>{const t=trip(cur);if(!t)return `現在等候 ${grp} 組`;if(HERE)return `前面 ${grp} 組・<b class="${i<2?"ok":"no"}">現在取號，約 ${w} 分輪到你</b>`;const net=storeMins(n)-w-t.go,hn=esc(n.replace(/^台北|門市$/g,""));
         return `前面 ${grp} 組・${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${net>0?"ok":"no"}">${net>0?`總共快 ${net} 分`:`留在${hn}比較快`}</b>`})()}</p>
       <p class="mp-addr">${esc(addrOf(cur)||"")}</p>
       <div class="mp-a"><button type="button" class="mp-go" id="mtake">在這間線上取號</button><a class="mp-nav" id="nav" href="${navUrl(cur)}" target="_blank" rel="noopener">帶我去 ↗</a></div></div>`;
     L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const k=deck.indexOf(cur);sel(deck[k<0?0:(k+ +b.dataset.step+deck.length)%deck.length])});
     $("#mtake").onclick=()=>{mapKill();closeLiff();if(state.store!==cur&&!active(mine())){state.store=cur;save()}menu("take")}};
-  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("sel",e.dataset.k===k&&(k!==n||HERE)));fitPts(k===n&&!HERE?deck.slice(0,3):PAIR.includes(k)?[O].concat(PAIR):[O,k],1200);lineRoute(O,k);lineRoute2(O,PAIR.includes(k)?PAIR.find(x=>x!==k):null)}};
-  const LB={};const tlabel=(key,k,c,hot)=>{if(LB[key]){LB[key].remove();delete LB[key]}if(!k||!c||!c.length||!HERE||!MAP||!window.maplibregl)return;const t=trip(k);if(!t)return;
+  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){const PO=PAIR.includes(k)?PAIR.find(x=>x!==k):null;document.querySelectorAll(".m3pin").forEach(e=>{e.classList.toggle("sel",e.dataset.k===k&&(k!==n||HERE));e.classList.toggle("pair",e.dataset.k===PO)});fitPts(k===n&&!HERE?deck.slice(0,3):PAIR.includes(k)?[O].concat(PAIR):[O,k],1200);lineRoute(O,k);lineRoute2(O,PAIR.includes(k)?PAIR.find(x=>x!==k):null)}};
+  const LB={};const tlabel=(key,k,c,hot)=>{if(LB[key]){LB[key].remove();delete LB[key]}if(true)return;if(!k||!c||!c.length||!HERE||!MAP||!window.maplibregl)return;const t=trip(k);if(!t)return;
     const m=c[Math.min(c.length-1,Math.round((c.length-1)*.55))],el=document.createElement("div");el.className="rtlbl"+(hot?" hot":"");
     el.innerHTML=`<b>${esc(k.replace(/^台北|門市$/g,""))}</b>${t.walk<=30?"走":"搭車"} ${t.go} 分・<em>共 ${storeMins(k)+t.go} 分</em>`;LB[key]=new maplibregl.Marker({element:el,anchor:"bottom",offset:[0,-10]}).setLngLat(m).addTo(MAP)};
   let r2tok={dead:true};
@@ -848,9 +848,9 @@ function openMap(n){const L=$("#liff");L.hidden=false;
     frame(dur);
     const M=MAP,want=cur,settle=cb=>M.once("moveend",()=>setTimeout(()=>M.isMoving()?settle(cb):cb(),200));if(dur>2000)settle(()=>{if(MAP!==M||cur!==want)return;const c=M.getContainer(),pd=o.padding,ok=P.every(p=>{const q=M.project([p[1],p[0]]);return q.x>15&&q.x<c.clientWidth-15&&q.y>pd.top-10&&q.y<c.clientHeight-pd.bottom+10});
       if(!ok)frame(900)})};
-  const pad=()=>({top:100,bottom:(($("#mpanel .mpanel")||{}).offsetHeight||220)+20,left:30,right:76});
+  const pad=()=>({top:100,bottom:(($("#mpanel .mpanel")||{}).offsetHeight||220)+20,left:HERE?50:30,right:HERE?100:76});
   const box=$("#mapbox"),g=()=>{mapKill();mode="g";box.innerHTML=`<iframe title="${esc(cur)} 地圖" src="${mapEmbed(cur)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;$("#mv").textContent="3D"};
-  const d3=()=>{mode="3d";$("#mv").textContent="Google";sel.first=cur;map3d(box,n,sel,intro=>intro===true?(fitPts(cur===n&&!HERE?deck.slice(0,3):PAIR.includes(cur)?[O].concat(PAIR):[O,cur],2400),lineRoute(O,cur),lineRoute2(O,PAIR.includes(cur)?PAIR.find(x=>x!==cur):null)):pad()).catch(g)};
+  const d3=()=>{mode="3d";$("#mv").textContent="Google";sel.first=cur;map3d(box,n,sel,intro=>intro===true?(document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("pair",e.dataset.k===(PAIR.includes(cur)?PAIR.find(x=>x!==cur):null))),fitPts(cur===n&&!HERE?deck.slice(0,3):PAIR.includes(cur)?[O].concat(PAIR):[O,cur],2400),lineRoute(O,cur),lineRoute2(O,PAIR.includes(cur)?PAIR.find(x=>x!==cur):null)):pad()).catch(g)};
   $("#lx").onclick=()=>{mapKill();closeLiff()};
   $("#mth").onclick=()=>{const t=mapTheme()==="dark"?"light":"dark";setMapTheme(t);L.querySelector(".mapfs").classList.toggle("lt",t==="light");setTC(t==="dark"?"#17181D":"#F4F3FA");$("#mth").innerHTML=THEME_ICON(t);$("#mth").setAttribute("aria-label",t==="dark"?"切換淺色地圖":"切換深色地圖");if(MAP){try{MAP.setStyle(mapStyle(t),{diff:false})}catch(e){}}};$("#mv").onclick=()=>mode==="g"?d3():g();$("#mloc").onclick=()=>{if(!HERE||!navigator.geolocation)return sel(HERE?deck[0]:n);navigator.geolocation.getCurrentPosition(p=>{const ll=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)];
     if(!Object.values(GEO).some(g=>dd(g,ll)<.22))return sel(deck[0]);HERE=ll;try{sessionStorage.setItem("qt-here-ll",JSON.stringify(ll))}catch(e){}mapKill();openMap(n)},()=>sel(deck[0]),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})};
@@ -858,7 +858,7 @@ function openMap(n){const L=$("#liff");L.hidden=false;
   const ck=setInterval(()=>{const c=document.getElementById("mclock");if(!c)return clearInterval(ck);c.textContent="TPE "+clk()},1000);
   panel();d3()}
 const dd=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*.9);
-let HERE=(()=>{try{const r=JSON.parse(sessionStorage.getItem("qt-here-ll")||"null");const m=(location.search+location.hash).match(/[?&#]here(?:=(\w+))?/);if(m)localStorage.setItem("qt-here",m[1]==="0"?"0":"1");return localStorage.getItem("qt-here")==="0"?null:Array.isArray(r)&&r.length===2?r:[25.0320,121.5600]}catch(e){return [25.0320,121.5600]}})();   // 客人還沒到店：在兩家推薦門市之間決定去哪家
+let HERE=(()=>{try{const r=JSON.parse(sessionStorage.getItem("qt-here-ll")||"null");const m=(location.search+location.hash).match(/[?&#]here(?:=(\w+))?/);if(m)localStorage.setItem("qt-here",m[1]==="0"?"0":"1");return localStorage.getItem("qt-here")==="0"?null:Array.isArray(r)&&r.length===2?r:[25.0420,121.5485]}catch(e){return [25.0420,121.5485]}})();   // 客人還沒到店：在兩家推薦門市之間決定去哪家
 const GL=x=>x==="__here"?HERE:GEO[x];
 const clk=()=>new Date().toLocaleTimeString("en-GB",{hour12:false,timeZone:"Asia/Taipei"});
 /* ===== 3D 線稿地圖（和叫號說 App 同一套）：載不到就自動改用 Google 地圖 ===== */
@@ -945,7 +945,7 @@ function map3d(box,n,onSel,pad){const c=(onSel&&HERE)||GEO[n];if(!c)return Promi
         el.onclick=()=>onSel?onSel(k):(mapKill(),openMap(k));new ml.Marker({element:el,anchor:"bottom"}).setLngLat([g[1],g[0]]).addTo(map)});
       if(onSel&&HERE){const el=document.createElement("div");el.className="m3pin me here";el.innerHTML='<i></i><span><u>你在這</u></span>';new ml.Marker({element:el,anchor:"bottom"}).setLngLat([HERE[1],HERE[0]]).addTo(map)}
       const addR2=()=>{if(map.getSource("route2"))return;map.addSource("route2",{type:"geojson",data:map.__route2||{type:"FeatureCollection",features:[]}});
-        map.addLayer({id:"route2-core",type:"line",source:"route2",paint:{"line-color":"#9EA3B8","line-width":3,"line-opacity":.75,"line-dasharray":[1.2,1.4]},layout:{"line-cap":"round","line-join":"round"}})};
+        map.addLayer({id:"route2-core",type:"line",source:"route2",paint:{"line-color":"#5FD39A","line-width":4,"line-opacity":.9},layout:{"line-cap":"round","line-join":"round"}})};
       addR2();map.on("style.load",addR2);
       const addR=()=>{if(map.getSource("route"))return;map.addSource("route",{type:"geojson",data:map.__route||{type:"FeatureCollection",features:[]}});
         map.addLayer({id:"route-glow",type:"line",source:"route",paint:{"line-color":"#E8893A","line-width":10,"line-opacity":.25,"line-blur":2},layout:{"line-cap":"round","line-join":"round"}});
