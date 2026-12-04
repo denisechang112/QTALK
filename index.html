@@ -15,7 +15,7 @@
 <body>
 <title>叫號說 APP</title>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261204162217";
+const QT_BUILD="20261204163532";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -1208,7 +1208,7 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .h2{position:relative}.h2-more{margin-left:auto;align-self:center;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
 
 .pk-stores em.n{background:#EFEFF6;color:#6b6b90}
-.mpin.here{pointer-events:none;z-index:3}.mpin.here .md{animation:herePulse 1.6s ease-out infinite}@keyframes herePulse{0%{box-shadow:0 0 0 0 rgba(245,197,67,.7)}100%{box-shadow:0 0 0 18px rgba(245,197,67,0)}}
+.mpin.here{pointer-events:none;z-index:3}.rtlbl{pointer-events:none;font-size:12px;font-weight:700;line-height:1.2;color:#fff;background:rgba(38,40,52,.92);border:1.5px solid #9EA3B8;border-radius:10px;padding:5px 9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}.rtlbl b{margin-right:5px}.rtlbl em{font-style:normal;color:#F5C543}.rtlbl.hot{background:#E8893A;border-color:#F5C543;color:#1b1b22;z-index:4}.rtlbl.hot em{color:#1b1b22}.mroute line.cmp{stroke:#9EA3B8;stroke-width:.6;stroke-dasharray:1.2 1.4;opacity:.8;vector-effect:non-scaling-stroke}.mpin.here .md{animation:herePulse 1.6s ease-out infinite}@keyframes herePulse{0%{box-shadow:0 0 0 0 rgba(245,197,67,.7)}100%{box-shadow:0 0 0 18px rgba(245,197,67,0)}}
 </style>
 
 <div class="outer">
@@ -1644,7 +1644,11 @@ const wcol=w=>w<10?"g":w<=20?"y":"r";
 /* ===== 門市地圖：選中有對焦框＋資訊卡＋推薦路線；有網路時用真實 3D 地圖，沒有就用簡圖 ===== */
 const MAP_BOX={a0:25.026,a1:25.090,o0:121.500,o1:121.622};   // 先看市中心；天母、北投、景中在清單裡
 const geoIn=n=>GEO[n]&&GEO[n][0]>MAP_BOX.a0&&GEO[n][0]<MAP_BOX.a1&&GEO[n][1]>MAP_BOX.o0&&GEO[n][1]<MAP_BOX.o1;
-const HERE=(()=>{try{const m=(location.search+location.hash).match(/[?&#]here(?:=(\w+))?/);if(m){if(m[1]==="0"){localStorage.removeItem("qt-here");return null}localStorage.setItem("qt-here","1")}return localStorage.getItem("qt-here")==="1"?[25.0436,121.5712]:null}catch(e){return null}})();   // 示範：客人站在文創和後山埤之間
+const DEMO_HERE=[25.0320,121.5600];   // 示範位置：信義區，最推薦和第二推薦兩家中間（客人還沒到店，在路上決定去哪家）
+let HERE=(()=>{try{const m=(location.search+location.hash).match(/[?&#]here(?:=(\w+))?/);if(m)localStorage.setItem("qt-here",m[1]==="0"?"0":"1");if(localStorage.getItem("qt-here")==="0")return null;const r=JSON.parse(sessionStorage.getItem("qt-here-ll")||"null");return Array.isArray(r)&&r.length===2?r:DEMO_HERE}catch(e){return DEMO_HERE}})();
+function locateMe(done){if(!HERE||!navigator.geolocation){done(false);return}navigator.geolocation.getCurrentPosition(p=>{const ll=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)],near=Object.values(GEO).some(g=>kmBetween(ll,g)<25);
+  if(!near){done(false,"far");return}HERE=ll;try{sessionStorage.setItem("qt-here-ll",JSON.stringify(ll))}catch(e){}done(true)},()=>done(false),{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}
+let MAP_PAIR=null;
 function meLL(){return HERE||GEO[HOME]}
 function nearMe(k){const h=meLL();if(!h)return [];return Object.keys(GEO).filter(x=>HERE||x!==HOME).sort((a,b)=>kmBetween(h,GEO[a])-kmBetween(h,GEO[b])).slice(0,k)}
 function kmBetween(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -1680,7 +1684,7 @@ function mapShellHTML(city){const names=(ALL_STORES[city]||[]).filter(n=>GEO[n])
 const mClock=()=>new Date().toLocaleTimeString("en-GB",{hour12:false,timeZone:"Asia/Taipei"});
 /* 底部資訊面板：一打開就選好「最推薦」，左右滑換下一家 */
 function mpanelHTML(n,deck){if(!n)return "";const w=storeWait(n),t=tripOf(n),i=deck.indexOf(n),short=n.replace(/^台北(?=.{3,})/,"");
-  const eye=n===HOME&&!HERE?["me","你在這"]:i===(deck[0]===HOME&&!HERE?1:0)?["best","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
+  const eye=n===HOME&&!HERE?["me","你在這"]:i===(deck[0]===HOME&&!HERE?1:0)?["best","最推薦・人少又近"]:HERE&&i===1?["best","第二推薦"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
   const go=t?(t.walk<=30?t.walk:t.ride):0,net=t?t.save-go:0,hn=esc(HOME.replace(/門市$/,""));
   const trip=HERE&&t?`${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${i===0?"ok":"no"}">總共約 ${w+go} 分</b>`:t?`${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${net>0?"ok":"no"}">${net>0?`總共快 ${net} 分`:`留在${hn}比較快`}</b>`:"你就在這家";
   return `<div class="mpanel"><i class="mp-grab"></i>
@@ -1692,13 +1696,13 @@ function mpanelHTML(n,deck){if(!n)return "";const w=storeWait(n),t=tripOf(n),i=d
 /* 簡圖（不用網路） */
 function flatMap(box,city,sel){const names=(ALL_STORES[city]||[]).filter(geoIn),{a0,a1,o0,o1}=MAP_BOX;
   const X=l=>Math.min(88,Math.max(12,(l-o0)/(o1-o0)*100)),Y=a=>Math.min(95,Math.max(5,(a1-a)/(a1-a0)*100));
-  const h=GEO[HOME],g=sel&&GEO[sel];
+  const h=meLL(),g=sel&&GEO[sel],PR=HERE&&MAP_PAIR&&MAP_PAIR.includes(sel)?MAP_PAIR:null,o2=PR&&GEO[PR.find(x=>x!==sel)];
   const sy=g?Y(g[0]):0,shift=g&&sy>34?Math.max(-60,30-sy):0,prev=+box.dataset.shift||0;box.dataset.shift=shift;
   box.innerHTML=`<div class="fm-in" style="transform:translateY(${prev}%)"><div class="smap-bg"><i class="rv r1"></i><i class="rv r2"></i></div>
-    ${h&&g&&sel!==HOME?`<svg class="mroute" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(g[1])}" y2="${Y(g[0])}" class="glow"/><line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(g[1])}" y2="${Y(g[0])}" class="core"/></svg>`:""}
+    ${h&&g&&(HERE||sel!==HOME)?`<svg class="mroute" viewBox="0 0 100 100" preserveAspectRatio="none">${o2?`<line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(o2[1])}" y2="${Y(o2[0])}" class="cmp"/>`:""}<line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(g[1])}" y2="${Y(g[0])}" class="glow"/><line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(g[1])}" y2="${Y(g[0])}" class="core"/></svg>`:""}
     ${(()=>{const shown=[HOME,sel].filter(k=>k&&GEO[k]).map(k=>[X(GEO[k][1])+(k===HOME?8:0),Y(GEO[k][0])+(k===HOME&&sel&&sel!==HOME?-6:0)]);return names.map(n=>{const x=X(GEO[n][1]),y=Y(GEO[n][0]),lab=storeWait(n)<10||n===HOME||n===sel;
       const clash=lab&&n!==sel&&n!==HOME&&shown.some(p=>Math.abs(p[0]-x)<16&&Math.abs(p[1]-y)<7);if(lab&&!clash)shown.push([x,y]);   // 太近的兩家只留一個數字
-      return mpinHTML(n,sel).replace('class="mpin',`style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" class="mpin${clash?" nolbl":""}`)}).join("")})()}</div><span class="mtag">簡圖・位置示意</span>`;
+      return mpinHTML(n,sel).replace('class="mpin',`style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" class="mpin${clash?" nolbl":""}`)}).join("")})()}</div>${HERE?`<div class="mpin me here" style="left:${X(h[1]).toFixed(1)}%;top:${Y(h[0]).toFixed(1)}%"><i class="md"></i><span class="ml"><span class="mnm">你在這</span></span></div>`:""}<span class="mtag">簡圖・位置示意</span>`;
   if(prev!==shift)requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=box.querySelector(".fm-in");if(f)f.style.transform=`translateY(${shift}%)`}));else box.querySelector(".fm-in").style.transform=`translateY(${shift}%)`}
 /* 真實 3D 地圖（MapLibre＋OpenFreeMap，免金鑰）；載不到就留在簡圖 */
 /* 深藍線條風（參考夜景地圖）：街道是細亮線、建築是立體深藍塊，不用彩色 */
@@ -1787,12 +1791,23 @@ function realMap(box,city,sel,onSel){return loadML().then(ml=>new Promise((res,r
     const addRoute=()=>{if(map.getSource("route"))return;map.addSource("route",{type:"geojson",data:routeData});
       map.addLayer({id:"route-glow",type:"line",source:"route",paint:{"line-color":"#E8893A","line-width":10,"line-opacity":.25,"line-blur":2},layout:{"line-cap":"round"}});
       map.addLayer({id:"route-core",type:"line",source:"route",paint:{"line-color":"#F0A14A","line-width":4},layout:{"line-cap":"round","line-join":"round"}})};
-    addRoute();map.on("style.load",addRoute);   // 切換深淺色會換樣式，路線要補回來
+    let route2={type:"FeatureCollection",features:[]};
+    const addR2=()=>{if(map.getSource("route2"))return;map.addSource("route2",{type:"geojson",data:route2});
+      map.addLayer({id:"route2-core",type:"line",source:"route2",paint:{"line-color":"#9EA3B8","line-width":3,"line-opacity":.75,"line-dasharray":[1.2,1.4]},layout:{"line-cap":"round","line-join":"round"}},map.getLayer("route-glow")?"route-glow":undefined)};
+    const LB={};const tlabel=(key,n,c,hot)=>{if(LB[key]){LB[key].remove();delete LB[key]}if(!n||!c||!c.length||!HERE)return;const t=tripOf(n);if(!t)return;
+      const go=t.walk<=30?t.walk:t.ride,m=c[Math.min(c.length-1,Math.round((c.length-1)*.55))],el=document.createElement("div");el.className="rtlbl"+(hot?" hot":"");
+      el.innerHTML=`<b>${esc(n.replace(/^台北|門市$/g,""))}</b>${t.walk<=30?"走":"搭車"} ${go} 分・<em>共 ${storeWait(n)+go} 分</em>`;LB[key]=new ml.Marker({element:el,anchor:"bottom",offset:[0,-10]}).setLngLat(m).addTo(map)};
+    const setR2=d=>{route2=d;const sr=map.getSource("route2");if(sr)sr.setData(d)};
+    let r2tok={dead:true};
+    const showRoute2=(h,n)=>{r2tok.dead=true;const tok=r2tok={dead:false};setR2({type:"FeatureCollection",features:[]});tlabel("b",null);const g=n&&GEO[n];if(!h||!g)return;
+      const t=tripOf(n),mode=t&&t.walk<=30?"foot":"car",put=c=>{if(!tok.dead){setR2({type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:c}}]});tlabel("b",n,c,false)}};
+      roadRoute(h,g,mode).then(put).catch(()=>put([[h[1],h[0]],[g[1],g[0]]]))};
+    addR2();addRoute();map.on("style.load",()=>{addR2();addRoute()});   // 切換深淺色會換樣式，路線要補回來
     const setRoute=d=>{routeData=d;const sr=map.getSource("route");if(sr)sr.setData(d)};
     let rtok={dead:true};
-    const showRoute=(h,g,n)=>{rtok.dead=true;const tok=rtok={dead:false};setRoute({type:"FeatureCollection",features:[]});if(!h||!g||(n===HOME&&!HERE))return;
+    const showRoute=(h,g,n)=>{rtok.dead=true;const tok=rtok={dead:false};tlabel("a",null);setRoute({type:"FeatureCollection",features:[]});if(!h||!g||(n===HOME&&!HERE))return;
       const t=tripOf(n),mode=t&&t.walk<=30?"foot":"car",straight=[[h[1],h[0]],[g[1],g[0]]];
-      const go=c=>{if(tok.dead)return;routeData={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:c}}]};drawRoute(map,"route",c,tok)};
+      const go=c=>{if(tok.dead)return;tlabel("a",n,c,true);routeData={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:c}}]};drawRoute(map,"route",c,tok)};
       const ph=setTimeout(()=>{if(!tok.dead&&!tok.got){routeData={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:straight}}]};setRoute(routeData)}},1500);   // 路線還沒回來先放直線
       roadRoute(h,g,mode).then(c=>{tok.got=1;clearTimeout(ph);go(c)}).catch(()=>{clearTimeout(ph);go(straight)})};
     names.forEach(n=>{const el=document.createElement("div");el.innerHTML=mpinHTML(n,sel);const b=el.firstChild;b.onclick=()=>onSel(n);mk[n]=new ml.Marker({element:b,anchor:"center"}).setLngLat([GEO[n][1],GEO[n][0]]).addTo(map)});
@@ -1801,13 +1816,13 @@ function realMap(box,city,sel,onSel){return loadML().then(ml=>new Promise((res,r
       map.fitBounds([[Math.min(...lo),Math.min(...la)],[Math.max(...lo),Math.max(...la)]],{padding:{top:50,bottom:70,left:30,right:30},pitch:50,bearing:-17,maxZoom:14.6,duration:700})};
     const api={map,cur:sel,select(n){api.cur=n;names.forEach(x=>mk[x]&&mk[x].getElement().classList.toggle("sel",x===n));const h=meLL(),g=n&&GEO[n];
       if(!n){rtok.dead=true;setRoute({type:"FeatureCollection",features:[]});overview();return}
-      showRoute(h,g,n);
-      if(g){const pts=HERE?[h,g]:n===HOME?[g].concat(nearestTo(HOME,8).filter(x=>GEO[x]&&storeWait(x)<10).slice(0,3).map(x=>GEO[x])):h&&kmBetween(h,g)<6?[h,g]:[g],la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);   // 鏡頭飛過去；卡片蓋住下半部，所以下方多留空間
+      showRoute(h,g,n);const PR=HERE&&MAP_PAIR&&MAP_PAIR.includes(n)?MAP_PAIR:null,other=PR?PR.find(x=>x!==n):null;showRoute2(h,other);
+      if(g){const pts=PR?[h].concat(PR.map(x=>GEO[x])):HERE?[h,g]:n===HOME?[g].concat(nearestTo(HOME,8).filter(x=>GEO[x]&&storeWait(x)<10).slice(0,3).map(x=>GEO[x])):h&&kmBetween(h,g)<6?[h,g]:[g],la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);   // 鏡頭飛過去；卡片蓋住下半部，所以下方多留空間
         const H=holder.clientHeight,cb=((box.parentNode.querySelector("#mcard .mpanel")||{}).offsetHeight||220)+30,top=Math.min(96,H*.18),bot=Math.max(60,Math.min(cb,H-top-120)),dur=first?2400:1100;first=false;
         const B=[[Math.min(...lo)-.003,Math.min(...la)-.003],[Math.max(...lo)+.003,Math.max(...la)+.003]],opt={padding:{top,bottom:bot,left:48,right:84},pitch:55,bearing:-17,maxZoom:15.6};
         // 先用不傾斜的方式算出能框住兩家的位置，再傾斜成 3D；最遠只拉到 13.3，建築才立得起來
         // 鏡頭朝向：從「你在這」看向選到的店（兩家拉成一前一後，用 3D 的縱深裝下）
-        const brg=pts.length>1?Math.atan2((pts[1][1]-pts[0][1])*Math.cos(pts[0][0]*Math.PI/180),pts[1][0]-pts[0][0])*180/Math.PI:-17;
+        const brg=PR?-17:pts.length>1?Math.atan2((pts[1][1]-pts[0][1])*Math.cos(pts[0][0]*Math.PI/180),pts[1][0]-pts[0][0])*180/Math.PI:-17;
         const frame=d=>{try{map.resize()}catch(e){}const f=fitCam(map,pts,opt.padding,brg,13.1,15.6,58);
           map.flyTo({center:f.center,zoom:f.zoom,pitch:58,bearing:brg,padding:opt.padding,duration:d,curve:1.5})};   // 以兩家中點為中心，放在扣掉面板和按鈕的可視區正中間
         frame(dur);
@@ -1819,8 +1834,9 @@ function realMap(box,city,sel,onSel){return loadML().then(ml=>new Promise((res,r
     let first=true;setTimeout(()=>api.select(sel),250);res(api)})}))}
 function bindStoreMap(m,city,onPick,focus){const box=m.querySelector("#smap");if(!box)return;
   const names=(ALL_STORES[city]||[]).filter(n=>GEO[n]);const cost=n=>{const t=tripOf(n);return storeWait(n)+(t?(t.walk<=30?t.walk:t.ride):0)};
-  const PAIR=["台北後山埤門市",HOME].filter(n=>names.includes(n)).sort((a,b)=>cost(a)-cost(b)),deck=HERE?PAIR.concat(nearMe(8).filter(n=>names.includes(n)&&!PAIR.includes(n)).sort((a,b)=>cost(a)-cost(b))).slice(0,6):nearestTo(HOME,8).filter(n=>names.includes(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(!HERE&&GEO[HOME]&&names.includes(HOME))deck.unshift(HOME);   // 你在這放第一張：多數人會留在原門市取號
+  const deck=HERE?nearMe(8).filter(n=>names.includes(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,6):nearestTo(HOME,8).filter(n=>names.includes(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(!HERE&&GEO[HOME]&&names.includes(HOME))deck.unshift(HOME);   // 你在這放第一張：多數人會留在原門市取號
   if(focus&&GEO[focus]&&!deck.includes(focus))deck.push(focus);
+  MAP_PAIR=HERE&&deck.length>1?[deck[0],deck[1]]:null;   // 客人在兩家之間：最推薦和第二推薦同時出現
   let sel=(focus&&GEO[focus])?focus:(deck[0]||null),api=null,mode=U.map3d===false?"flat":"real";
   const mc=m.querySelector("#mcard");
   const card=()=>{mc.innerHTML=mpanelHTML(sel,deck);
@@ -1833,7 +1849,7 @@ function bindStoreMap(m,city,onPick,focus){const box=m.querySelector("#smap");if
   const bindFlat=()=>box.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>pick(b.dataset.sel));
   m.querySelector("#mX").onclick=closeModal;
   const thb=m.querySelector("#mTheme");thb.onclick=()=>{const t=mapTheme()==="dark"?"light":"dark";setMapTheme(t);m.querySelector(".mstage").classList.toggle("lt",t==="light");m.querySelector(".modal").classList.toggle("lt",t==="light");
-    setThemeColor(t==="dark"?"#17181D":null,t==="dark"?"#1E1F26":"#1F2052");thb.innerHTML=THEME_ICON(t);thb.setAttribute("aria-label",t==="dark"?"切換淺色地圖":"切換深色地圖");if(api)api.setTheme(t);toast("info",t==="dark"?"已切換深色地圖":"已切換淺色地圖","",1400)};m.querySelector("#mLoc").onclick=()=>pick(HERE?deck[0]:HOME);
+    setThemeColor(t==="dark"?"#17181D":null,t==="dark"?"#1E1F26":"#1F2052");thb.innerHTML=THEME_ICON(t);thb.setAttribute("aria-label",t==="dark"?"切換淺色地圖":"切換深色地圖");if(api)api.setTheme(t);toast("info",t==="dark"?"已切換深色地圖":"已切換淺色地圖","",1400)};m.querySelector("#mLoc").onclick=()=>{if(!HERE)return pick(HOME);toast("info","正在找你的位置…","",1500);locateMe((ok,why)=>{if(ok){const v=m.querySelector('.vtog [data-view="map"]');toast("info","已用你的位置重新推薦","",1800);if(v)v.click();else pick(deck[0])}else toast("info",why==="far"?"你不在門市附近，先用示範位置":"拿不到定位，先用示範位置","",2200)})};
   m.querySelector("#mBack").onclick=()=>{const b=m.querySelector('.vtog [data-view="list"]');if(b)b.click()};
   const ck=setInterval(()=>{const c=document.getElementById("mclock");if(!c)return clearInterval(ck);c.textContent="TPE "+mClock()},1000);
   const tg=m.querySelector("#m3t");
