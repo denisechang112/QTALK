@@ -491,9 +491,10 @@ button.watch svg.qi,.pkd svg.qi{display:inline-block;width:18px;height:18px;vert
 .pl-s{display:flex;justify-content:space-between;align-items:baseline;background:#FFF8E1;border:2px dashed #F0C44A;border-radius:12px;padding:8px 12px;font-weight:900}.pl-s b{font-size:24px;color:#C2410C}
 
 .stk.n{background:#EFEFF6!important;color:#6b6b90!important}
+.m3pin.here{pointer-events:none;z-index:3}.m3pin.here i{animation:herePulse 1.6s ease-out infinite}@keyframes herePulse{0%{box-shadow:0 0 0 0 rgba(245,197,67,.7)}100%{box-shadow:0 0 0 18px rgba(245,197,67,0)}}
 </style>
 <script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261204161446";
+const QT_BUILD="20261204162217";
 (function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
   fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
     if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
@@ -800,12 +801,12 @@ function openLiff(){
 }
 /* 門市地圖：在 LINE 裡直接看（像 LINE 的位置訊息），要導航時才交給 Google 地圖 App */
 function openMap(n){const L=$("#liff");L.hidden=false;
-  const c0=GEO[n],near=c0?Object.keys(GEO).filter(k=>k!==n).sort((a,b)=>dd(GEO[a],c0)-dd(GEO[b],c0)).slice(0,8):[];
+  const c0=HERE||GEO[n],near=c0?Object.keys(GEO).filter(k=>HERE||k!==n).sort((a,b)=>dd(GEO[a],c0)-dd(GEO[b],c0)).slice(0,8):[];
   // 跟 App 一樣：一打開就選好「最推薦」的人少門市並畫路線；你選的門市放最後、標「你在這」
   // 跟 App 同一套算法：等候＋路程越短越推薦（走路 30 分內算走路，否則算搭車）
-  const trip=k=>{if(k===n||!c0||!GEO[k])return null;const R=6371,r=x=>x*Math.PI/180,A=c0,B=GEO[k],h=Math.sin(r(B[0]-A[0])/2)**2+Math.cos(r(A[0]))*Math.cos(r(B[0]))*Math.sin(r(B[1]-A[1])/2)**2,km=2*R*Math.asin(Math.sqrt(h))*1.3,walk=Math.round(km*1000/80),ride=Math.max(5,Math.round(km*2.5+6));return{walk,ride,go:walk<=30?walk:ride}};
+  const trip=k=>{if((k===n&&!HERE)||!c0||!GEO[k])return null;const R=6371,r=x=>x*Math.PI/180,A=c0,B=GEO[k],h=Math.sin(r(B[0]-A[0])/2)**2+Math.cos(r(A[0]))*Math.cos(r(B[0]))*Math.sin(r(B[1]-A[1])/2)**2,km=2*R*Math.asin(Math.sqrt(h))*1.3,walk=Math.round(km*1000/80),ride=Math.max(5,Math.round(km*2.5+6));return{walk,ride,go:walk<=30?walk:ride}};
   const cost=k=>storeMins(k)+(trip(k)?trip(k).go:0);
-  const deck=near.filter(k=>storeMins(k)<storeMins(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);deck.unshift(n);let cur=n,mode="3d";   // 你在這放第一張
+  const PAIR=HERE?["台北後山埤門市",n].filter(k=>GEO[k]).sort((a,b)=>cost(a)-cost(b)):[],deck=HERE?PAIR.concat(near.filter(k=>!PAIR.includes(k)).sort((a,b)=>cost(a)-cost(b))).slice(0,6):near.filter(k=>storeMins(k)<storeMins(n)).sort((a,b)=>cost(a)-cost(b)).slice(0,5);if(!HERE)deck.unshift(n);let cur=HERE?deck[0]:n,mode="3d";const O=HERE?"__here":n;   // 你在這放第一張
   const lowN=near.filter(k=>storeMins(k)<10).length;
   const th=mapTheme();setTC(th==="dark"?"#17181D":"#F4F3FA");
   L.innerHTML=`<div class="sheet mapfs${th==="light"?" lt":""}" role="dialog" aria-modal="true" aria-label="門市位置"><div class="mstage"><div class="mapbox" id="mapbox"></div>
@@ -813,25 +814,25 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       <div class="mglass mhud"><div class="mh1"><b id="mclock">TPE ${clk()}</b><i class="live"></i>即時</div><div class="mh2"><i class="lo"></i><em>${lowN} 家</em> 10 分內・附近 ${near.length} 家</div></div><span class="msp"></span></div>
     <div class="mtools"><button type="button" class="mglass mtool" id="mth" aria-label="${th==="dark"?"切換淺色地圖":"切換深色地圖"}">${THEME_ICON(th)}</button><button type="button" class="mglass mtool" id="mv">Google</button><button type="button" class="mglass mtool" id="mloc" aria-label="回到這家"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
     <div id="mpanel"></div></div></div>`;
-  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=cur===n?["me","你在這"]:i===1?["low","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
+  const panel=()=>{const w=storeMins(cur),i=deck.indexOf(cur),mineS=cur===(state.store||""),eye=cur===n&&!HERE?["me","你在這"]:i===(HERE?0:1)?["low","最推薦・人少又近"]:w<10?["low","人少・10 分內"]:["far","要等比較久"];
     const grp=isLive(cur)?VL.waiting.length:Math.max(1,Math.round(w/4));
     $("#mpanel").innerHTML=`<div class="mpanel"><i class="mp-grab"></i>
       <div class="mp-top"><span class="mp-eye ${eye[0]}">${eye[1]}</span>${deck.length>1?`<span class="mp-pg"><button type="button" data-step="-1" aria-label="上一家">‹</button><span>${i<0?"–":i+1} / ${deck.length}</span><button type="button" data-step="1" aria-label="下一家">›</button></span>`:""}</div>
       <div class="mp-name"><b>${esc(cur.replace(/^台北(?=.{3,})/,""))}</b><span class="mp-w ${w<10?"low":""}">約<em>${w}</em>分</span></div>
-      <p class="mp-meta">${(()=>{const t=trip(cur);if(!t)return `現在等候 ${grp} 組`;const net=storeMins(n)-w-t.go,hn=esc(n.replace(/^台北|門市$/g,""));
+      <p class="mp-meta">${(()=>{const t=trip(cur);if(!t)return `現在等候 ${grp} 組`;if(HERE)return `前面 ${grp} 組・${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${i===0?"ok":"no"}">總共約 ${w+t.go} 分</b>`;const net=storeMins(n)-w-t.go,hn=esc(n.replace(/^台北|門市$/g,""));
         return `前面 ${grp} 組・${t.walk<=30?`走路 ${t.walk} 分`:`搭車 ${t.ride} 分`}・<b class="${net>0?"ok":"no"}">${net>0?`總共快 ${net} 分`:`留在${hn}比較快`}</b>`})()}</p>
       <p class="mp-addr">${esc(addrOf(cur)||"")}</p>
       <div class="mp-a"><button type="button" class="mp-go" id="mtake">在這間線上取號</button><a class="mp-nav" id="nav" href="${navUrl(cur)}" target="_blank" rel="noopener">帶我去 ↗</a></div></div>`;
     L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const k=deck.indexOf(cur);sel(deck[k<0?0:(k+ +b.dataset.step+deck.length)%deck.length])});
     $("#mtake").onclick=()=>{mapKill();closeLiff();if(state.store!==cur&&!active(mine())){state.store=cur;save()}menu("take")}};
-  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("sel",e.dataset.k===k&&k!==n));const c=GEO[k],o=GEO[n];fitPts(k===n?deck.slice(0,3):[n,k],1200);lineRoute(n,k)}};
+  const sel=k=>{cur=k;panel();if(mode==="g")return g();if(MAP){document.querySelectorAll(".m3pin").forEach(e=>e.classList.toggle("sel",e.dataset.k===k&&(k!==n||HERE)));fitPts(k===n&&!HERE?deck.slice(0,3):[O,k],1200);lineRoute(O,k)}};
   let rtok={dead:true};
   const lineRoute=(a,b)=>{if(!MAP)return;rtok.dead=true;const tok=rtok={dead:false},M=MAP,clear={type:"FeatureCollection",features:[]};M.__route=clear;const s0=M.getSource("route");if(s0)s0.setData(clear);
-    if(a===b||!GEO[a]||!GEO[b])return;const A=GEO[a],B=GEO[b],km=Math.hypot(A[0]-B[0],(A[1]-B[1])*.9)*111,mode=km<=2.2?"foot":"car",straight=[[A[1],A[0]],[B[1],B[0]]];
+    if(a===b||!GL(a)||!GL(b))return;const A=GL(a),B=GL(b),km=Math.hypot(A[0]-B[0],(A[1]-B[1])*.9)*111,mode=km<=2.2?"foot":"car",straight=[[A[1],A[0]],[B[1],B[0]]];
     const go=c=>{if(tok.dead||MAP!==M)return;M.__route={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:c}}]};drawRoute(M,"route",c,tok)};
     const ph=setTimeout(()=>{if(!tok.dead&&!tok.got&&MAP===M){M.__route={type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"LineString",coordinates:straight}}]};const s1=M.getSource("route");if(s1)s1.setData(M.__route)}},1500);
     roadRoute(A,B,mode).then(c=>{tok.got=1;clearTimeout(ph);go(c)}).catch(()=>{clearTimeout(ph);go(straight)})};
-  const fitPts=(ks,dur)=>{const P=ks.map(x=>GEO[x]).filter(Boolean),la=P.map(p=>p[0]),lo=P.map(p=>p[1]);
+  const fitPts=(ks,dur)=>{const P=ks.map(x=>GL(x)).filter(Boolean),la=P.map(p=>p[0]),lo=P.map(p=>p[1]);
     const B=[[Math.min(...lo)-.002,Math.min(...la)-.002],[Math.max(...lo)+.002,Math.max(...la)+.002]],o={padding:pad(),pitch:55,bearing:-17,maxZoom:15};
     const brg=P.length===2?Math.atan2((P[1][1]-P[0][1])*Math.cos(P[0][0]*Math.PI/180),P[1][0]-P[0][0])*180/Math.PI:-17;
     const frame=d=>{try{MAP.resize()}catch(e){}const f=fitCam(MAP,P,o.padding,brg,13.1,15,58);
@@ -841,13 +842,15 @@ function openMap(n){const L=$("#liff");L.hidden=false;
       if(!ok)frame(900)})};
   const pad=()=>({top:100,bottom:(($("#mpanel .mpanel")||{}).offsetHeight||220)+20,left:30,right:76});
   const box=$("#mapbox"),g=()=>{mapKill();mode="g";box.innerHTML=`<iframe title="${esc(cur)} 地圖" src="${mapEmbed(cur)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;$("#mv").textContent="3D"};
-  const d3=()=>{mode="3d";$("#mv").textContent="Google";sel.first=cur;map3d(box,n,sel,intro=>intro===true?(fitPts(cur===n?deck.slice(0,3):[n,cur],2400),lineRoute(n,cur)):pad()).catch(g)};
+  const d3=()=>{mode="3d";$("#mv").textContent="Google";sel.first=cur;map3d(box,n,sel,intro=>intro===true?(fitPts(cur===n&&!HERE?deck.slice(0,3):[O,cur],2400),lineRoute(O,cur)):pad()).catch(g)};
   $("#lx").onclick=()=>{mapKill();closeLiff()};
-  $("#mth").onclick=()=>{const t=mapTheme()==="dark"?"light":"dark";setMapTheme(t);L.querySelector(".mapfs").classList.toggle("lt",t==="light");setTC(t==="dark"?"#17181D":"#F4F3FA");$("#mth").innerHTML=THEME_ICON(t);$("#mth").setAttribute("aria-label",t==="dark"?"切換淺色地圖":"切換深色地圖");if(MAP){try{MAP.setStyle(mapStyle(t),{diff:false})}catch(e){}}};$("#mv").onclick=()=>mode==="g"?d3():g();$("#mloc").onclick=()=>sel(n);
+  $("#mth").onclick=()=>{const t=mapTheme()==="dark"?"light":"dark";setMapTheme(t);L.querySelector(".mapfs").classList.toggle("lt",t==="light");setTC(t==="dark"?"#17181D":"#F4F3FA");$("#mth").innerHTML=THEME_ICON(t);$("#mth").setAttribute("aria-label",t==="dark"?"切換淺色地圖":"切換深色地圖");if(MAP){try{MAP.setStyle(mapStyle(t),{diff:false})}catch(e){}}};$("#mv").onclick=()=>mode==="g"?d3():g();$("#mloc").onclick=()=>sel(HERE?deck[0]:n);
   let sx=null;const mp=$("#mpanel");mp.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});mp.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50&&deck.length>1){const k=deck.indexOf(cur);sel(deck[k<0?0:(k+(dx<0?1:-1)+deck.length)%deck.length])}});
   const ck=setInterval(()=>{const c=document.getElementById("mclock");if(!c)return clearInterval(ck);c.textContent="TPE "+clk()},1000);
   panel();d3()}
 const dd=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*.9);
+const HERE=(()=>{try{const m=(location.search+location.hash).match(/[?&#]here(?:=(\w+))?/);if(m){if(m[1]==="0"){localStorage.removeItem("qt-here");return null}localStorage.setItem("qt-here","1")}return localStorage.getItem("qt-here")==="1"?[25.0436,121.5712]:null}catch(e){return null}})();   // 示範：客人站在文創和後山埤之間
+const GL=x=>x==="__here"?HERE:GEO[x];
 const clk=()=>new Date().toLocaleTimeString("en-GB",{hour12:false,timeZone:"Asia/Taipei"});
 /* ===== 3D 線稿地圖（和叫號說 App 同一套）：載不到就自動改用 Google 地圖 ===== */
 const GEO={"台北文創門市":[25.044,121.560],"台北永吉門市":[25.045,121.578],"台北西門町門市":[25.042,121.507],"台北莊敬門市":[25.029,121.566],"台北忠孝東門市":[25.041,121.548],"台北後山埤門市":[25.044,121.583],"台北新站前門市":[25.047,121.516],"台北三創門市":[25.045,121.531],"台北南京東門市":[25.052,121.544],"台北大直門市":[25.080,121.547],"台北林森北門市":[25.055,121.525],"台北民權東門市":[25.062,121.535],"台北農安門市":[25.066,121.526],"台北西湖門市":[25.082,121.567],"台北內湖門市":[25.083,121.590],"內湖湖光門市":[25.068,121.600],"內湖光電門市":[25.078,121.574],"台北通化門市":[25.032,121.553],"台北東湖門市":[25.068,121.616],"文山景中門市":[25.000,121.543],"台北天母門市":[25.117,121.531],"北投中央北門市":[25.133,121.500]};
@@ -921,7 +924,7 @@ function fitCam(map,pts,pad,brg,minZ,maxZ,pitch){const mid=[(Math.min(...pts.map
   const c=map.getContainer(),W=c.clientWidth,H=c.clientHeight,save={center:map.getCenter(),zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing(),padding:map.getPadding()};let z=maxZ;
   try{for(;z>minZ;z-=.1){map.jumpTo({center:mid,zoom:z,pitch,bearing:brg,padding:pad});if(pts.every(p=>{const q=map.project([p[1],p[0]]);return q.x>pad.left-8&&q.x<W-pad.right+8&&q.y>pad.top-8&&q.y<H-pad.bottom+8}))break}}catch(e){}
   map.jumpTo(save);return {center:mid,zoom:Math.max(minZ,z)}}
-function map3d(box,n,onSel,pad){const c=GEO[n];if(!c)return Promise.reject(new Error("no geo"));
+function map3d(box,n,onSel,pad){const c=(onSel&&HERE)||GEO[n];if(!c)return Promise.reject(new Error("no geo"));
   box.innerHTML=`<div class="m3load">正在載入 3D 地圖…</div>`;
   return loadML().then(ml=>new Promise((res,rej)=>{mapKill();const holder=document.createElement("div");holder.className="m3wrap";box.appendChild(holder);
     const map=new ml.Map({container:holder,style:mapStyle(mapTheme()),center:[c[1],c[0]],zoom:11.3,pitch:0,bearing:0,attributionControl:{compact:true}});MAP=map;
@@ -929,8 +932,9 @@ function map3d(box,n,onSel,pad){const c=GEO[n];if(!c)return Promise.reject(new E
     map.on("error",e=>{const st=e&&e.error&&e.error.status;if(!ok&&!e.sourceId&&!e.tile&&st!==404&&/style/i.test(String((e.error&&(e.error.message||e.error.url))||""))){clearTimeout(to);mapKill();rej(e)}});
     map.on("load",()=>{ok=true;clearTimeout(to);const ld=box.querySelector(".m3load");if(ld)ld.remove();holder.classList.add("on");
       Object.keys(GEO).forEach(k=>{const g=GEO[k];if(Math.abs(g[0]-c[0])>.04||Math.abs(g[1]-c[1])>.04)return;const el=document.createElement("div");const w=storeMins(k);el.dataset.k=k;
-        el.className="m3pin"+(k===n?" me":"")+(k!==n&&k===(onSel&&onSel.first)?" sel":"")+(w<10?" low":"");el.innerHTML=`<i></i><span><u>${k===n?"你在這・":""}${esc(k.replace(/^台北|門市$/g,""))}</u> 約 ${w} 分</span>`;
+        const me=k===n&&!(onSel&&HERE);el.className="m3pin"+(me?" me":"")+(!me&&k===(onSel&&onSel.first)?" sel":"")+(w<10?" low":"");el.innerHTML=`<i></i><span><u>${me?"你在這・":""}${esc(k.replace(/^台北|門市$/g,""))}</u> 約 ${w} 分</span>`;
         el.onclick=()=>onSel?onSel(k):(mapKill(),openMap(k));new ml.Marker({element:el,anchor:"bottom"}).setLngLat([g[1],g[0]]).addTo(map)});
+      if(onSel&&HERE){const el=document.createElement("div");el.className="m3pin me here";el.innerHTML='<i></i><span><u>你在這</u></span>';new ml.Marker({element:el,anchor:"bottom"}).setLngLat([HERE[1],HERE[0]]).addTo(map)}
       const addR=()=>{if(map.getSource("route"))return;map.addSource("route",{type:"geojson",data:map.__route||{type:"FeatureCollection",features:[]}});
         map.addLayer({id:"route-glow",type:"line",source:"route",paint:{"line-color":"#E8893A","line-width":10,"line-opacity":.25,"line-blur":2},layout:{"line-cap":"round","line-join":"round"}});
         map.addLayer({id:"route-core",type:"line",source:"route",paint:{"line-color":"#F0A14A","line-width":4},layout:{"line-cap":"round","line-join":"round"}})};
