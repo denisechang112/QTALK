@@ -1225,6 +1225,7 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .ez-done{text-align:center}.ez-done small{font-size:22px}.ez-no{font-size:96px;font-weight:900;line-height:1;margin:6px 0 14px;color:#2d2e67;font-family:var(--f-num)}.ez-done p{font-size:22px;line-height:1.5}.ez-done b{color:#E8601C}.ez-call{font-size:28px}.ez-tip{color:#666;font-size:18px!important}
 .ez-more{margin-top:18px;padding:14px 20px;border-radius:14px;border:2px solid #2d2e67;background:#fff;font:inherit;font-size:18px;font-weight:900}
 .effbar{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#E6F6EC;border:1.5px solid #5FB37E;font-weight:700;color:#1d6b3a;text-align:center}.effbar b{font-size:1.2em}
+.qcta{display:flex;flex-direction:column;align-items:center;gap:2px}.qcta-sub{font-size:12.5px;font-weight:600;opacity:.9}
 </style>
 
 <div class="outer">
@@ -2209,7 +2210,7 @@ function queueHTML(){
   const st=meState(),has=st==="waiting"||st==="called";
   const now=nowCalled();lastNow=now?now.no:null;
   return `${has?liveHTML():`<div data-live hidden></div><div class="shout"><span class="qtag">叫號說</span><small class="eyb">${esc(HOME)}・現在</small><h3>門市，先聽我說！！</h3><p>說你來辦什麼，排到之前櫃台就準備好了。</p></div><div data-stats>${statsHTML()}</div>
-  <button type="button" class="cta qcta" id="qCta">取號</button>
+  <button type="button" class="cta qcta" id="qCta">立即取號<small class="qcta-sub">先選擇門市，再選要辦什麼</small></button>
   <div class="qsec one"><button type="button" id="qMap">${QI("pin")}附近哪家人少？</button></div><button type="button" class="easytog" id="easyOn">🔍 大字簡易取號<small>長輩適用</small></button>`}
   <div class="scene" id="scene" aria-label="排隊中的顧客，點角色看他的排隊狀態">
     <div class="billboard"><div><small>現在叫號</small><div class="now" id="bbNow">${now?now.no:"—"}</div></div><div class="to"><span>請到</span><b id="bbDesk">${now?now.desk+1:"—"}</b><span>號<br>櫃台</span></div></div>
@@ -2268,7 +2269,7 @@ function takeHTML(){
       <div class="count"><div class="suggest" id="sug"></div><span id="cnt">${n} / 50</span></div><p class="privacy">${LIVE.on?"🔒 你寫的內容會先在手機上加密，只有櫃台看得到，辦完就刪除。請不要填姓名、電話等個人資料。":"🔒 你寫的內容只給櫃台看，當天關帳後自動刪除，只保留去識別化的統計。"}</p></div>
     <div class="step">${LIVE.on?`<div class="lbl"><i>3</i>叫號通知</div><div class="notice" style="background:var(--cream)"><b>現場體驗不用填手機號碼</b><span style="font-weight:500">輪到你時，這支手機會直接跳出畫面，並用語音叫你。</span></div><input type="hidden" id="phoneIn" value="0912345678">`:`<div class="lbl"><i>3</i>手機號碼 <em>快輪到你時傳簡訊</em></div>
       <input type="tel" id="phoneIn" inputmode="numeric" autocomplete="tel" placeholder="0912345678" value="${esc(U.phone)}">`}
-      <label class="opt prio"><input type="checkbox" id="prioOn" ${U.prio?"checked":""}><span>優先取號<small>長輩（65 歲以上）、孕婦、行動不便者可選。</small></span></label></div>
+      </div>
     <details class="more" ${U.more?"open":""} id="more" ${LIVE.on?"hidden":""}><summary>更多選項</summary>
       <label class="opt"><input type="checkbox" id="famOn" ${U.familyOn?"checked":""}><span>我是幫家人取號${U.family?`<small>叫號時也會通知 ${esc(U.family.name)}（${maskPhone(U.family.phone)}）・<button class="linkbtn" id="famEdit">修改</button></small>`:"<small>叫號時你和家人都會收到簡訊。</small>"}</span></label>
       <label class="opt"><input type="checkbox" id="consent" ${U.consent?"checked":""}><span>接收跟這次需求有關的門市優惠<small>選填，每次排隊最多 1 則，可隨時取消。</small></span></label>
@@ -2304,7 +2305,7 @@ function bindTake(){
   $("#famOn").onchange=e=>{if(e.target.checked){e.target.checked=false;openFamily()}else{U.familyOn=false;U.family=null;U.draft=say.value;U.phone=ph.value;fullRender()}};
   const fe=$("#famEdit");if(fe)fe.onclick=e=>{e.preventDefault();openFamily()};
   $("#consent").onchange=e=>U.consent=e.target.checked;
-  $("#prioOn").onchange=e=>{U.prio=e.target.checked};
+  
   btn.onclick=doTake;valid();
   const pb=$("#projBtn");if(pb)pb.onclick=openProj;const px=$("#projX");if(px)px.onclick=()=>{U.proj=null;fullRender()};
 }
