@@ -1211,9 +1211,12 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .pj-line{position:absolute;left:10%;right:10%;height:2px;background:#5FD39A;box-shadow:0 0 10px #5FD39A;animation:pjl 1.6s ease-in-out infinite alternate}@keyframes pjl{from{top:18%}to{top:82%}}
 .pj-scan.ok .pj-line{display:none}.pj-ok{position:absolute;inset:auto 0 0 0;background:#1d6b3a;color:#fff;text-align:center;padding:8px;font-weight:900}
 .pj-msg{min-height:20px;margin:6px 0;font-size:13px;text-align:center}.pj-msg.ok{color:#1d6b3a;font-weight:900}.pj-msg.bad{color:var(--red)}
-.fab{position:absolute;right:10px;bottom:96px;z-index:30;width:66px;height:66px;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 25%,#FFB067,#FF7A3D 45%,#F2477E);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-shadow:0 6px 18px rgba(242,71,126,.5);animation:fabB 2.4s ease-in-out infinite}
-.fab-ic{font-size:22px}.fab-t{font-size:11px;font-weight:900}.fab-dot{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#F5C543;color:#2d2e67;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
-@keyframes fabB{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.fab[hidden]{display:none}
+.fab{position:absolute;right:10px;bottom:96px;z-index:30;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;padding:0;font:inherit;animation:fabB 2.6s ease-in-out infinite}
+.fab-ic{position:relative;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#FF9A4D,#FF6A3D 45%,#F2477E);box-shadow:0 6px 16px rgba(242,71,126,.42),inset 0 1px 0 rgba(255,255,255,.35)}
+.fab-ic svg{width:28px;height:28px}
+.fab-t{font-size:11px;font-weight:900;color:#2d2e67;background:#fff;padding:2px 8px;border-radius:99px;box-shadow:0 2px 6px rgba(0,0,0,.15);white-space:nowrap}
+.fab-dot{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#E53935;color:#fff;font-style:normal;font-size:11px;font-weight:900;display:grid;place-items:center;border:2px solid #fff}
+@keyframes fabB{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.fab[hidden]{display:none}
 .easy{position:absolute;inset:0;z-index:60;background:#FFF8EE;display:flex;flex-direction:column;color:#1d1d35}.easy[hidden]{display:none}
 .ez-top{display:flex;justify-content:space-between;align-items:center;padding:52px 16px 10px;background:#2d2e67;color:#fff;font-size:18px}.ez-top button{font:inherit;font-size:15px;font-weight:900;padding:6px 14px;border-radius:99px;border:2px solid #fff;background:none;color:#fff}
 .ez-b{flex:1;overflow:auto;padding:18px 16px 24px}.ez-b h2{font-size:30px;margin:4px 0 16px}
@@ -1880,7 +1883,7 @@ function bindStoreMap(m,city,onPick,focus){const box=m.querySelector("#smap");if
 /* ---- 今日好康：右側浮動按鈕（原「今天必買懶人包」） ---- */
 function fabSync(){let f=document.getElementById("fab");const ph=document.getElementById("appBody");if(!ph)return;
   if(!f){f=document.createElement("button");f.type="button";f.id="fab";f.className="fab";f.setAttribute("aria-label","今日好康：今天必買懶人包");
-    f.innerHTML='<span class="fab-ic">🎁</span><span class="fab-t">今日<br>好康</span><i class="fab-dot">3</i>';f.onclick=()=>openLazy();ph.parentNode.appendChild(f)}
+    f.innerHTML=`<span class="fab-ic">${QI("bag",{c:"#fff",a:"#FFE08A"})}</span><span class="fab-t">今日好康</span><i class="fab-dot">3</i>`;f.onclick=()=>openLazy();ph.parentNode.appendChild(f)}
   f.hidden=U.tab!=="queue"||!!document.querySelector("#easy:not([hidden])")}
 /* ---- 企客・員眷專案：先初審資格 ---- */
 function ubnOK(v){if(!/^\d{8}$/.test(v))return false;const w=[1,2,1,2,1,2,4,1];let sum=0;for(let i=0;i<8;i++){const p=+v[i]*w[i];sum+=Math.floor(p/10)+p%10}
