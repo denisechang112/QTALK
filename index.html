@@ -14,13 +14,6 @@
 </head>
 <body>
 <title>叫號說 APP</title>
-<script>/* 自動更新：切回這個頁面時檢查網站有沒有新版，有就重新載入（避免手機一直用舊的快取） */
-const QT_BUILD="20261204164809";
-(function(){let busy=false;const chk=()=>{if(busy||document.hidden)return;busy=true;
-  fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const m=t.match(/const QT_BUILD="(\d+)"/);
-    if(m&&m[1]!==QT_BUILD&&m[1]>QT_BUILD){try{sessionStorage.setItem("qt-upd",m[1])}catch(e){}location.reload()}}).catch(()=>{}).finally(()=>{busy=false})};
-  document.addEventListener("visibilitychange",chk);window.addEventListener("pageshow",chk);setTimeout(chk,1500)})();
-</script>
 <script>/* ===== SVG 線稿圖示（2px、圓角、深藏青＋橘色重點） ===== */
 (function(){
 const P={
@@ -1858,7 +1851,7 @@ function bindStoreMap(m,city,onPick,focus){const box=m.querySelector("#smap");if
   tg.onclick=()=>{if(api){try{api.map.remove()}catch(e){}U.map3d=false;showFlat();tg.textContent="3D"}else{U.map3d=true;tryReal()}};
   card();showFlat();if(IN_PREVIEW){tg.hidden=true;m.querySelector(".mhud").insertAdjacentHTML("beforeend",`<a class="mprev" href="${SITE_URL}" target="_blank" rel="noopener">3D 請用網站版 ↗</a>`);return}
   if(mode==="real")tryReal();else{tg.hidden=false;tg.textContent="3D"}}
-function openStorePick(asMap){
+function openStorePick(asMap,flow){
   if(S.me&&["waiting","called"].includes(meState())){toast("info",`你正在${HOME}排隊`,"辦完這次的號碼，才能換別的門市。");return}
   let city=cityOf(HOME),q="",view=asMap===true?"map":"list";
   const list=()=>{const names=q?Object.values(ALL_STORES).flat().filter(n=>n.includes(q)||(STORE_ADDR[n]||"").includes(q)):ALL_STORES[city];
@@ -1878,7 +1871,7 @@ function openStorePick(asMap){
     <div class="slist" id="slist">${view==="map"?mapShellHTML(city):list()}</div>
     <div class="acts"><button class="btn wide" type="button" id="spClose">取消</button></div>
     <p class="fine">門市名單整理自台灣大哥大官網等公開資訊，實際營業資訊以官網為準；等候時間為示意。</p></div>`,m=>{
-    const goStore=n=>{closeModal();if(n!==HOME){setHome(n);toast("info",`已切換到${n}`,"",1800);fullRender()}};
+    const goStore=n=>{closeModal();if(n!==HOME){setHome(n);if(!flow)toast("info",`已切換到${n}`,"",1800);fullRender()}if(flow){if(U.tab!=="queue")go("queue");setTimeout(()=>{const e=$("#take");if(e)e.scrollIntoView({behavior:"smooth",block:"start"});toast("info",`在${n}取號`,"接下來，選你要辦什麼",2200)},250)}};
     let focus=null;
     const bind=()=>{m.querySelectorAll(".slist>[data-home]").forEach(b=>b.onclick=()=>{const n=b.dataset.home;if(n===HOME||!GEO[n])return goStore(n);   // 點清單的店：先到 3D 地圖看路線和比較，再決定要不要換
       focus=n;q="";$("#spq").value="";city=cityOf(n);view="map";re()})};
@@ -2168,7 +2161,7 @@ function impactHTML(x){const D=impactData(x),i=Math.floor(Date.now()/6000)%D.len
   return `<div class="saved imp"><span class="sv-ic">${QI(ic==="clock"?"check":ic==="chat"?"book":ic,{c:"#fff",a:"#F5C543"})}</span><span><small>${t}</small><b>${v}</b> ${u}<small>${sub}</small></span><i class="imp-dots">${D.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</i></div>`}
 function bindQueue(){
   bindLive();bindLazyOpen();bindPickup();Q3.mount($("#scene"));
-  const qc=$("#qCta");if(qc)qc.onclick=()=>{const e=$("#take");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})};
+  const qc=$("#qCta");if(qc)qc.onclick=()=>openStorePick(true,true);   // 取號 → 先選門市（3D 地圖）→ 再選要辦什麼
   const qm=$("#qMap");if(qm)qm.onclick=()=>openStorePick(true);
   if(!(meState()==="waiting"||meState()==="called")){bindTake();bindResv()}
   bindVideos();
