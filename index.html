@@ -856,7 +856,7 @@ svg.qi{display:block}
 .smap .maplibregl-ctrl-attrib{font-size:10px}
 .mtag{position:absolute;right:8px;bottom:6px;font-size:10.5px;font-weight:700;color:#8a8aa8;background:rgba(255,255,255,.8);border-radius:6px;padding:1px 6px}
 .mroute{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.mroute line{vector-effect:non-scaling-stroke;stroke-linecap:round}.mroute .glow{stroke:#F5C543;stroke-width:12;opacity:.5}.mroute .core{stroke:#2D2E67;stroke-width:3.5;stroke-dasharray:6 6}
+.mroute line,.mroute polyline{vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;fill:none}.mroute .glow{stroke:#F5C543;stroke-width:12;opacity:.5}.mroute .core{stroke:#2D2E67;stroke-width:3.5;stroke-dasharray:6 6}
 .smap:not(.real) .mpin{position:absolute;transform:translate(-50%,-50%)}
 .maplibregl-marker.mpin,.smap .maplibregl-marker{position:absolute;top:0;left:0}
 .mpin.sel{z-index:5!important}.smap:not(.real) .mpin.sel{transform:translate(-50%,-50%) scale(1.15)}
@@ -1201,7 +1201,7 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .h2{position:relative}.h2-more{margin-left:auto;align-self:center;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:900;cursor:pointer;white-space:nowrap}
 
 .pk-stores em.n{background:#EFEFF6;color:#6b6b90}
-.mpin.here{pointer-events:none;z-index:3}.mpin.pair .mnm{display:inline;margin-right:5px}.mstage .mpin.pair .ml.ml,.mstage .mpin.pair.low .ml.ml{background:#1F3A2E!important;color:#fff!important;border:1.5px solid #5FD39A!important;border-radius:9px!important;padding:3px 8px!important;box-shadow:0 6px 16px rgba(0,0,0,.5)}.mstage .mpin.pair .ml b{color:#7FE3B0!important}.mstage .mpin.pair{z-index:2}.rtlbl{pointer-events:none;font-size:12px;font-weight:700;line-height:1.2;color:#fff;background:rgba(38,40,52,.92);border:1.5px solid #9EA3B8;border-radius:10px;padding:5px 9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}.rtlbl b{margin-right:5px}.rtlbl em{font-style:normal;color:#F5C543}.rtlbl.hot{background:#E8893A;border-color:#F5C543;color:#1b1b22;z-index:4}.rtlbl.hot em{color:#1b1b22}.mroute line.cmp{stroke:#5FD39A;stroke-width:3;opacity:.9;vector-effect:non-scaling-stroke}.mpin.here .md{animation:herePulse 1.6s ease-out infinite}@keyframes herePulse{0%{box-shadow:0 0 0 0 rgba(245,197,67,.7)}100%{box-shadow:0 0 0 18px rgba(245,197,67,0)}}
+.mpin.here{pointer-events:none;z-index:3}.mpin.pair .mnm{display:inline;margin-right:5px}.mstage .mpin.pair .ml.ml,.mstage .mpin.pair.low .ml.ml{background:#1F3A2E!important;color:#fff!important;border:1.5px solid #5FD39A!important;border-radius:9px!important;padding:3px 8px!important;box-shadow:0 6px 16px rgba(0,0,0,.5)}.mstage .mpin.pair .ml b{color:#7FE3B0!important}.mstage .mpin.pair{z-index:2}.rtlbl{pointer-events:none;font-size:12px;font-weight:700;line-height:1.2;color:#fff;background:rgba(38,40,52,.92);border:1.5px solid #9EA3B8;border-radius:10px;padding:5px 9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35)}.rtlbl b{margin-right:5px}.rtlbl em{font-style:normal;color:#F5C543}.rtlbl.hot{background:#E8893A;border-color:#F5C543;color:#1b1b22;z-index:4}.rtlbl.hot em{color:#1b1b22}.mroute .cmp{stroke:#5FD39A;stroke-width:3;opacity:.9;vector-effect:non-scaling-stroke}.mpin.here .md{animation:herePulse 1.6s ease-out infinite}@keyframes herePulse{0%{box-shadow:0 0 0 0 rgba(245,197,67,.7)}100%{box-shadow:0 0 0 18px rgba(245,197,67,0)}}
 .qsec.one{grid-template-columns:1fr}
 .quietlink{margin:8px 2px 0;font-size:12px;color:#9a9aaa}.quietlink a{color:#8a8aa0}
 .easytog{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:11px;border-radius:14px;border:2px dashed #C9C9DD;background:#fff;font:inherit;font-weight:900;font-size:16px;color:var(--ink)}.easytog small{font-weight:500;color:#888;font-size:12px}
@@ -1716,12 +1716,14 @@ function mpanelHTML(n,deck){if(!n)return "";const w=storeWait(n),t=tripOf(n),i=d
   <p class="mp-addr">${STORE_ADDR[n]||""}</p>
   <div class="mp-a"><button type="button" class="mp-go" data-home="${n}">${n===HOME&&!HERE?"就在這家取號":"選這家取號"}</button>${n===HOME&&!HERE?"":`<a class="mp-nav" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(gQ(n))}&travelmode=${t&&t.walk>30?"transit":"walking"}" target="_blank" rel="noopener">帶我去 ↗</a>`}</div></div>`}
 /* 簡圖（不用網路） */
+/* 簡圖路線：沿街道轉彎（不是直線），示意汽車路線 */
+function STEP(x1,y1,x2,y2){const a=x1+(x2-x1)*.38,b=y1+(y2-y1)*.62;return `${x1},${y1} ${a},${y1} ${a},${b} ${x2},${b} ${x2},${y2}`}
 function flatMap(box,city,sel){const names=(ALL_STORES[city]||[]).filter(geoIn),{a0,a1,o0,o1}=MAP_BOX;
   const X=l=>Math.min(88,Math.max(12,(l-o0)/(o1-o0)*100)),Y=a=>Math.min(95,Math.max(5,(a1-a)/(a1-a0)*100));
   const h=meLL(),g=sel&&GEO[sel],PR=HERE&&MAP_PAIR&&MAP_PAIR.includes(sel)?MAP_PAIR:null,o2=PR&&GEO[PR.find(x=>x!==sel)];
   const sy=g?Y(g[0]):0,shift=g&&sy>34?Math.max(-60,30-sy):0,prev=+box.dataset.shift||0;box.dataset.shift=shift;
   box.innerHTML=`<div class="fm-in" style="transform:translateY(${prev}%)"><div class="smap-bg"><i class="rv r1"></i><i class="rv r2"></i></div>
-    ${h&&g&&(HERE||sel!==HOME)?`<svg class="mroute" viewBox="0 0 100 100" preserveAspectRatio="none">${o2?`<line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(o2[1])}" y2="${Y(o2[0])}" class="cmp"/>`:""}<line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(g[1])}" y2="${Y(g[0])}" class="glow"/><line x1="${X(h[1])}" y1="${Y(h[0])}" x2="${X(g[1])}" y2="${Y(g[0])}" class="core"/></svg>`:""}
+    ${h&&g&&(HERE||sel!==HOME)?`<svg class="mroute" viewBox="0 0 100 100" preserveAspectRatio="none">${o2?`<polyline points="${STEP(X(h[1]),Y(h[0]),X(o2[1]),Y(o2[0]))}" class="cmp"/>`:""}<polyline points="${STEP(X(h[1]),Y(h[0]),X(g[1]),Y(g[0]))}" class="glow"/><polyline points="${STEP(X(h[1]),Y(h[0]),X(g[1]),Y(g[0]))}" class="core"/></svg>`:""}
     ${(()=>{const shown=[HOME,sel].filter(k=>k&&GEO[k]).map(k=>[X(GEO[k][1])+(k===HOME?8:0),Y(GEO[k][0])+(k===HOME&&sel&&sel!==HOME?-6:0)]);return names.map(n=>{const x=X(GEO[n][1]),y=Y(GEO[n][0]),lab=storeWait(n)<10||n===HOME||n===sel;
       const clash=lab&&n!==sel&&n!==HOME&&shown.some(p=>Math.abs(p[0]-x)<16&&Math.abs(p[1]-y)<7);if(lab&&!clash)shown.push([x,y]);   // 太近的兩家只留一個數字
       return mpinHTML(n,sel).replace('class="mpin',`style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%" class="mpin${clash?" nolbl":""}`)}).join("")})()}</div>${HERE?`<div class="mpin me here" style="left:${X(h[1]).toFixed(1)}%;top:${Y(h[0]).toFixed(1)}%"><i class="md"></i><span class="ml"><span class="mnm">你在這</span></span></div>`:""}<span class="mtag">簡圖・位置示意</span>`;
@@ -1876,9 +1878,9 @@ function bindStoreMap(m,city,onPick,focus){const box=m.querySelector("#smap");if
   const ck=setInterval(()=>{const c=document.getElementById("mclock");if(!c)return clearInterval(ck);c.textContent="TPE "+mClock()},1000);
   const tg=m.querySelector("#m3t");
   const showFlat=()=>{api=null;box.classList.remove("real");flatMap(box,city,sel);bindFlat()};
-  const tryReal=()=>{box.classList.add("loading");tg.hidden=true;realMap(box,city,sel,pick).then(a=>{api=a;box.classList.remove("loading");box.classList.add("real");tg.hidden=false;tg.textContent="平面"}).catch(()=>{box.classList.remove("loading");showFlat();tg.hidden=false;tg.textContent="3D";toast("info","3D 實景地圖載不到","網路不穩或在預覽視窗裡會這樣，先用簡圖；用網站版開啟就看得到。",4500)})};
+  const tryReal=()=>{box.classList.add("loading");tg.hidden=true;Promise.race([realMap(box,city,sel,pick),new Promise((_,r)=>setTimeout(r,9000))]).then(a=>{api=a;box.classList.remove("loading");box.classList.add("real");tg.hidden=false;tg.textContent="平面"}).catch(()=>{box.classList.remove("loading");showFlat();tg.hidden=false;tg.textContent="3D";toast("info","3D 實景地圖載不到","網路不穩或在預覽視窗裡會這樣，先用簡圖；用網站版開啟就看得到。",4500);if(IN_PREVIEW&&!m.querySelector(".mprev")){const h=m.querySelector(".mhud");if(h)h.insertAdjacentHTML("beforeend",`<a class="mprev" href="${SITE_URL}" target="_blank" rel="noopener">3D 請用網站版 ↗</a>`)}})};
   tg.onclick=()=>{if(api){try{api.map.remove()}catch(e){}U.map3d=false;showFlat();tg.textContent="3D"}else{U.map3d=true;tryReal()}};
-  card();showFlat();if(IN_PREVIEW){tg.hidden=true;m.querySelector(".mhud").insertAdjacentHTML("beforeend",`<a class="mprev" href="${SITE_URL}" target="_blank" rel="noopener">3D 請用網站版 ↗</a>`);return}
+  card();showFlat();if(IN_PREVIEW){tryReal();return}   // 在預覽視窗也先試 3D 實景＋真實道路路線，載不到才退回簡圖
   if(mode==="real")tryReal();else{tg.hidden=false;tg.textContent="3D"}}
 /* ---- 今日好康：右側浮動按鈕（原「今天必買懶人包」） ---- */
 function fabSync(){let f=document.getElementById("fab");const ph=document.getElementById("appBody");if(!ph)return;
