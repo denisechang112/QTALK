@@ -785,7 +785,6 @@ function openLiff(){
       <div class="lbl"><i>2</i>用一句話告訴櫃台 <em>選填，50 字內</em></div>
       <div class="chips">${STARTERS.map(s=>`<button data-st="${esc(s)}">＋ ${esc(s)}</button>`).join("")}</div>
       <textarea id="say" maxlength="50" placeholder="例如：合約下個月到期，想看家庭方案"></textarea><div class="cnt" id="cnt">0 / 50</div>
-      <label class="chk"><input type="checkbox" id="prio"><span>優先取號<small>長輩（65 歲以上）、孕婦、行動不便者可選</small></span></label>
       <div class="note">📩 不用填手機號碼。輪到你時，官方帳號會直接傳訊息叫你。<br>🔒 你寫的話會先加密，只有櫃台看得到，辦完就刪除。</div>
       ${isLive(n)||DEMO?"":`<div class="note demo">示意：${esc(n)} 還沒接上叫號系統，這次取號會用模擬的隊伍。</div>`}
       <div class="err" id="err"></div>
@@ -796,7 +795,7 @@ function openLiff(){
   L.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const t=$("#say");t.value=(t.value?t.value+"，":"")+b.dataset.st;t.value=t.value.slice(0,50);t.dispatchEvent(new Event("input"))});
   $("#say").oninput=e=>{F.text=e.target.value;$("#cnt").textContent=F.text.length+" / 50";
     if(!F.cat){const g=Q.ruleGuess(F.text);if(g){F.cat=g;L.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===g));$("#go").disabled=false}}};
-  $("#prio").onchange=e=>F.p=e.target.checked;
+
   $("#go").onclick=take;
 }
 /* 門市地圖：在 LINE 裡直接看（像 LINE 的位置訊息），要導航時才交給 Google 地圖 App */
