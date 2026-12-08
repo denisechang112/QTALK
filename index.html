@@ -1224,6 +1224,7 @@ html.is-phone .outer{height:100vh!important;height:100dvh!important}
 .ez-go{width:100%;margin-top:10px;padding:22px;border:none;border-radius:20px;background:#E8601C;color:#fff;font:inherit;font-size:34px;font-weight:900;box-shadow:0 6px 0 #a84310}
 .ez-done{text-align:center}.ez-done small{font-size:22px}.ez-no{font-size:96px;font-weight:900;line-height:1;margin:6px 0 14px;color:#2d2e67;font-family:var(--f-num)}.ez-done p{font-size:22px;line-height:1.5}.ez-done b{color:#E8601C}.ez-call{font-size:28px}.ez-tip{color:#666;font-size:18px!important}
 .ez-more{margin-top:18px;padding:14px 20px;border-radius:14px;border:2px solid #2d2e67;background:#fff;font:inherit;font-size:18px;font-weight:900}
+.effbar{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#E6F6EC;border:1.5px solid #5FB37E;font-weight:700;color:#1d6b3a;text-align:center}.effbar b{font-size:1.2em}
 </style>
 
 <div class="outer">
@@ -2010,6 +2011,7 @@ function deskHTML(){const vids=KNOW_VIDEOS.map(v=>v.ask);
   return `<div class="ahd"><h3>櫃台看板<small>${HOME}・即時更新</small></h3><button type="button" id="adClose">✕ 關閉</button></div>
   <div class="staff">員工專用・顧客看不到這一頁（示意）</div>${tabs}
   <div class="ab">
+   <div class="effbar">今日效益：${trustHTML()}</div>
    ${DESK_FLASH?`<div class="flash">${DESK_FLASH}</div>`:""}
    <div class="kpi"><div><b>${S.serving.filter(Boolean).length}</b><span>服務中</span></div><div><b>${S.queue.length}</b><span>等候中</span></div><div><b>${S.queue.filter(t=>t.text).length}</b><span>有先留言</span></div></div>
    <div class="card"><h4>服務中<em>先看需求再開口</em></h4>${S.serving.map((t,i)=>t?`<div class="desk"><div class="dn"><b>${i+1}</b>號櫃台</div><div><span class="qn">${t.no}</span>${tag(t.cat)}${marks(t)}${said(t)}<div class="prep">請準備：${CATS[t.cat].docs.join("、")}</div>
@@ -2208,8 +2210,7 @@ function queueHTML(){
   const now=nowCalled();lastNow=now?now.no:null;
   return `${has?liveHTML():`<div data-live hidden></div><div class="shout"><span class="qtag">叫號說</span><small class="eyb">${esc(HOME)}・現在</small><h3>門市，先聽我說！！</h3><p>說你來辦什麼，排到之前櫃台就準備好了。</p></div><div data-stats>${statsHTML()}</div>
   <button type="button" class="cta qcta" id="qCta">取號</button>
-  <div class="qsec one"><button type="button" id="qMap">${QI("pin")}附近哪家人少？</button></div><button type="button" class="easytog" id="easyOn">🔍 大字簡易取號<small>長輩適用</small></button>
-  <p class="trust" data-trust>${trustHTML()}</p>`}
+  <div class="qsec one"><button type="button" id="qMap">${QI("pin")}附近哪家人少？</button></div><button type="button" class="easytog" id="easyOn">🔍 大字簡易取號<small>長輩適用</small></button>`}
   <div class="scene" id="scene" aria-label="排隊中的顧客，點角色看他的排隊狀態">
     <div class="billboard"><div><small>現在叫號</small><div class="now" id="bbNow">${now?now.no:"—"}</div></div><div class="to"><span>請到</span><b id="bbDesk">${now?now.desk+1:"—"}</b><span>號<br>櫃台</span></div></div>
     <div id="bubbleWrap"></div>
