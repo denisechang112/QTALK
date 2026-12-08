@@ -2214,7 +2214,7 @@ function queueHTML(){
   const now=nowCalled();lastNow=now?now.no:null;
   return `${has?liveHTML():`<div data-live hidden></div><div class="shout"><span class="qtag">叫號說</span><small class="eyb">${esc(HOME)}・現在</small><h3>門市，先聽我說！！</h3><p>說你來辦什麼，排到之前櫃台就準備好了。</p></div><div data-stats>${statsHTML()}</div>
   <button type="button" class="cta qcta" id="qCta">立即取號<small class="qcta-sub">先選擇門市，再選要辦什麼</small></button>
-  <div class="qsec one"><button type="button" id="qMap">${QI("pin")}附近哪家人少？</button></div><button type="button" class="easytog" id="easyOn">🔍 大字簡易取號<small>長輩適用</small></button>`}
+  <button type="button" class="easytog" id="easyOn">🔍 大字簡易取號<small>長輩適用</small></button>`}
   <div class="scene" id="scene" aria-label="排隊中的顧客，點角色看他的排隊狀態">
     <div class="billboard"><div><small>現在叫號</small><div class="now" id="bbNow">${now?now.no:"—"}</div></div><div class="to"><span>請到</span><b id="bbDesk">${now?now.desk+1:"—"}</b><span>號<br>櫃台</span></div></div>
     <div id="bubbleWrap"></div>
